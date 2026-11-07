@@ -22,7 +22,13 @@ public class CandleRenderer : MonoBehaviour
 
     [SerializeField] private float CandleMaxScale = 1.0f;
     [SerializeField] private float reduceRate = 0.1f; // Rate at which the flame reduces in size
+
+    [SerializeField] private GameObject Spark;
+    [SerializeField] private float SparkDuration = 0.5f; // Duration for which the spark is visible
+
+
     public bool isPlaying = false;
+    public bool isComplete = false;
 
     
     
@@ -74,16 +80,25 @@ public class CandleRenderer : MonoBehaviour
 
     private void OnTimerStart()
     {
-
+        
+   
         // Handle the timer start event
         Debug.Log("Candle Timer Started");
         isPlaying = true;
         StartCoroutine(PulseMaterial(StartNode, WireNodeOnMaterial, 0.2f));
+        StartCoroutine(ShowSpark());
         // ItemHolder.GetComponent<SpriteRenderer>().sprite = getStartImageForTime(candleTimer.timeElapsed);
         LightNode.SetActive(true);
 
     }
-
+    // Show the spark effect when called and then stop 
+    private IEnumerator ShowSpark()
+    {
+        if(!isComplete){
+        Spark.SetActive(true);
+        yield return new WaitForSeconds(SparkDuration);
+        Spark.SetActive(false);}
+    }
     private void OnTimerPause()
     {
         // Handle the timer pause event
@@ -96,6 +111,7 @@ public class CandleRenderer : MonoBehaviour
     private void OnTimerComplete()
     {
         isPlaying = false;
+        isComplete = true;
         // Handle the timer complete event
         Debug.Log("Candle Timer Completed");
         StartCoroutine(PulseMaterial(EndNode, WireNodeOnMaterial, 0.2f));
@@ -115,6 +131,7 @@ public class CandleRenderer : MonoBehaviour
         Debug.Log("Candle Timer New Start");
         StopAllCoroutines();
         isPlaying = false;
+        isComplete = false;
         // ItemHolder.GetComponent<SpriteRenderer>().sprite = IdleImage;
         timerText.text = Mathf.CeilToInt(candleTimer.maxDuration - candleTimer.timeElapsed).ToString();
         LightNode.SetActive(false);

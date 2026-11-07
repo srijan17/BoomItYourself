@@ -27,6 +27,16 @@ public class RiceCookerRenderer3d : MonoBehaviour
     [SerializeField] private float wobbleRate = 0.1f; // Rate at which the flame reduces in size
     public bool isPlaying = false;
     public AudioSource audioSource;
+
+    [SerializeField] private GameObject Spark;
+    [SerializeField] private float SparkDuration = 0.5f; // Duration for which the spark is visible
+
+    private IEnumerator ShowSpark()
+    {
+        Spark.SetActive(true);
+        yield return new WaitForSeconds(SparkDuration);
+        Spark.SetActive(false);
+    }
     
     
     // [SerializeField] private GameObject ItemHolder;
@@ -80,7 +90,7 @@ public class RiceCookerRenderer3d : MonoBehaviour
         Debug.Log("Rice Cooker Timer Started");
         isPlaying = true;
         StartCoroutine(PulseMaterial(StartNode, WireNodeOnMaterial, 0.2f));
-  
+        StartCoroutine(ShowSpark());
     }
 
     private void OnTimerPause()
