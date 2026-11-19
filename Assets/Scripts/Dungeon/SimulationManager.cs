@@ -31,6 +31,8 @@ public class SimulationManager : MonoBehaviour
 
     public float TargetTime => targetTime;
 
+    public TutorialEventHub tutorialEventHub;
+
 
     
     [SerializeField] private List<SimulationEvent> simulationEvents = new List<SimulationEvent>();
@@ -64,16 +66,21 @@ public class SimulationManager : MonoBehaviour
 
     public void AddSimulationEvent(string targetName, SimulationEventType eventType, float eventTime)
     {
+        
         SimulationEvent newEvent = new SimulationEvent
         {
             TargetName = targetName,
             EventType = eventType,
             EventTime = eventTime
         };
+
         simulationEvents.Add(newEvent);
         onNewEvent.Invoke(newEvent);
+
+  
         
         if(eventType==SimulationEventType.StartSimulation){
+            
             isSimulationRunning = true;
         }
         if(eventType==SimulationEventType.HeroDied){
@@ -81,6 +88,7 @@ public class SimulationManager : MonoBehaviour
         }
         if(eventType==SimulationEventType.HeroEscaped){
             isSimulationRunning = false;
+            tutorialEventHub.Raise(TutorialSignal.OtherFailure);
         }
     }
 
