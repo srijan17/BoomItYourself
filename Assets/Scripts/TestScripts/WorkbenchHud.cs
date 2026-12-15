@@ -6,6 +6,8 @@ public class WorkbenchHud : MonoBehaviour
 {
     public GameObject toolbar;
     public TMP_Text level;
+    public TMP_Text workOrder;
+    public TMP_Text surveyNumber;
     public Button run;
     public TMP_Text runLabel;
     public Button reset;
@@ -23,7 +25,9 @@ public class WorkbenchHud : MonoBehaviour
 
     public void ShowLevel(int number, int total)
     {
-        level.text = $"LEVEL  {number:00} / {total:00}";
+        level.text = $"{number:00} / {total:00}";
+        workOrder.text = level.text;
+        surveyNumber.text = $"SURVEY  /  {number:00}";
         order.text = $"EVIL INC.    /    WORK ORDER  {number:00}";
         overlay.SetActive(false);
         toolbar.SetActive(true);

@@ -1,5 +1,9 @@
 # Verification record and proposed tests
 
+## Workbench reference checks
+
+Tested in lightingImprove with Unity UI raycasts and pointer-click dispatch. Inspected the Game view at 1366 × 624. Both tabs opened on click, page navigation worked, Close restored workbench controls and a loss while reading the map replaced it with Retry. After Retry, the book opened and closed, a scripted two-second circuit won, and Next Level refreshed the map. The simulation continued beneath the overlay. Physical keyboard Escape, other aspect ratios and player builds remain unverified.
+
 ## Player flow regression check
 
 In lightingImprove, enter play without using LoadLevel. Expect Level 01 / 04, Run and Reset. Run unwired, let the hero escape and leave the report open. Only Retry should appear. Retry, connect Begin → two-second candle → Explode, and Run. Expect a win card with Next Level only. Advance and inspect index 1 and live output references. Reset mid-run should return to idle on the same index.

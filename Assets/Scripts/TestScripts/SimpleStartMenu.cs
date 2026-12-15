@@ -11,6 +11,7 @@ public class SimpleStartMenu : MonoBehaviour
     public GameObject Panel;
 
     private WorkbenchHud hud;
+    private WorkbenchReferences references;
     private LevelLoader loader;
     private BeginTimer begin;
     private WireManager wiring;
@@ -27,6 +28,8 @@ public class SimpleStartMenu : MonoBehaviour
         cameraMover = FindFirstObjectByType<CameraMover>();
         Panel.SetActive(false);
         hud = Instantiate(Resources.Load<WorkbenchHud>("WorkbenchHUD"));
+        references = hud.GetComponent<WorkbenchReferences>();
+        references.Initialize(loader.mapDrawer, SetWorkbenchBlocked);
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
         hud.retry.onClick.AddListener(Retry);
@@ -57,7 +60,7 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void Update()
     {
-        if ((Application.isEditor || Debug.isDebugBuild) && !showingResult &&
+        if ((Application.isEditor || Debug.isDebugBuild) && !showingResult && !references.panel.activeSelf &&
             Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
         {
             foreach (var control in developerControls)
@@ -99,6 +102,7 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void RefreshLevel()
     {
+        references.Close();
         HideMenu();
         hud.ShowLevel(loader.currentLevelIndex + 1, loader.levels.Count);
     }
@@ -108,13 +112,28 @@ public class SimpleStartMenu : MonoBehaviour
         if (showingResult)
             return;
 
+        references.Close();
         showingResult = true;
+        SetWorkbenchBlocked(true);
+        hud.ShowResult(win, loader.currentLevelIndex == loader.levels.Count - 1);
+    }
+
+    private void SetWorkbenchBlocked(bool blocked)
+    {
+        hud.toolbar.SetActive(!blocked);
+        references.tabs.SetActive(!blocked);
+        if (!blocked)
+        {
+            wiring.enabled = true;
+            if (movingCamera)
+                cameraMover.enabled = true;
+            return;
+        }
+
         wiring.enabled = false;
         movingCamera = cameraMover != null && cameraMover.enabled;
         if (movingCamera)
             cameraMover.enabled = false;
-
-        hud.ShowResult(win, loader.currentLevelIndex == loader.levels.Count - 1);
     }
 
     public void HideMenu()
@@ -124,8 +143,6 @@ public class SimpleStartMenu : MonoBehaviour
 
         showingResult = false;
         hud.overlay.SetActive(false);
-        wiring.enabled = true;
-        if (movingCamera)
-            cameraMover.enabled = true;
+        SetWorkbenchBlocked(false);
     }
 }

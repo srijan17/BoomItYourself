@@ -1,5 +1,12 @@
 # Gameplay lifecycle
 
+## Workbench references
+
+Assets/Resources/WorkbenchHUD.prefab includes the non-interactive edge trim and two bottom tabs. WorkbenchReferences (Assets/Scripts/Book/WorkbenchReferences.cs) opens one view per click. Close or Escape returns to the table. SimpleStartMenu blocks wiring and camera controls and hides the toolbar while reading. Simulation time continues. A result takes priority and dismisses the reference view.
+
+- Field Book uses Assets/Prefabs/Book/Book.prefab, BookAnimator and PageAnimate on a runtime copy. The left page contains the lesson and the right page uses existing illustrated materials. The three spreads cover the objective, wiring and music box. The book remembers its page during this session.
+- Map mounts the loader's MapDrawer in the expanded HUD at runtime. It displays the current layout, route times, stairs, corridors and target icons. The old world-space paper is hidden. The map describes the configured routes and does not track live hero position.
+
 ## Current player flow in lightingImprove
 
 SimpleStartMenu instantiates Assets/Resources/WorkbenchHUD.prefab, hides the old panel and loads index 0 automatically. WorkbenchHud shows the one-based level number and Run and Reset. Run starts BeginTimer and disables repeat runs. Reset remains available during execution. F8 toggles the old developer controls in Editor or development builds.

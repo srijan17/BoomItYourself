@@ -38,6 +38,29 @@ public class MapDrawer : MonoBehaviour
 
     public List<TargetSprite> targetSprites = new List<TargetSprite>();
     public Vector2 targetIconSize = new Vector2(4, 4);
+    private Sprite startFlag, exitFlag, bombFlag;
+
+    public void SetSurveyFlags(Sprite start, Sprite exit, Sprite bomb)
+    {
+        startFlag = start;
+        exitFlag = exit;
+        bombFlag = bomb;
+    }
+
+    private void DrawFlag(Sprite sprite, Vector3 position, float height)
+    {
+        if (!sprite)
+            return;
+
+        var flag = new GameObject(sprite.name, typeof(Image)).GetComponent<Image>();
+        flag.sprite = sprite;
+        flag.raycastTarget = false;
+        var rect = flag.rectTransform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = rect.anchorMax = Vector2.zero;
+        rect.sizeDelta = new Vector2(1.76f, 1.76f * sprite.rect.height / sprite.rect.width);
+        rect.anchoredPosition = NormalizePosition(position) + new Vector2(offsetX, offsetY + height);
+    }
 
     public void DrawTarget(ITarget target)
     {
@@ -168,7 +191,9 @@ public class MapDrawer : MonoBehaviour
     }
 
     private static readonly Color[] routeColors = {
-        Color.red, Color.green, Color.blue, Color.yellow, Color.cyan, Color.magenta
+        new Color32(163, 57, 37, 255), new Color32(52, 111, 71, 255),
+        new Color32(31, 93, 108, 255), new Color32(149, 99, 34, 255),
+        new Color32(83, 60, 103, 255), new Color32(98, 60, 65, 255)
     };
 
     public void DrawLine(Vector2 from, Vector2 to, Color color)
@@ -192,7 +217,7 @@ public class MapDrawer : MonoBehaviour
         Vector2 dir = end - start;
 
         rt.anchoredPosition = start;
-        rt.sizeDelta = new Vector2(dir.magnitude, 0.5f);
+        rt.sizeDelta = new Vector2(dir.magnitude, 0.2f);
         // Rotate only in the map plane (Z axis) so lines stay flat on the map.
         rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
         rt.anchoredPosition3D = new Vector3(start.x, start.y, 0);
@@ -219,24 +244,28 @@ public class MapDrawer : MonoBehaviour
 
     private void DrawRouteTime(Vector2 from, Vector2 to, float routeTime)
     {
-        GameObject labelObject = new GameObject("Route Time", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        labelObject.transform.SetParent(transform, false);
+        var badge = new GameObject("Route Time", typeof(Image)).GetComponent<Image>();
+        badge.transform.SetParent(transform, false);
+        badge.raycastTarget = false;
+        badge.color = new Color32(56, 39, 56, 255);
+        var rect = badge.rectTransform;
+        rect.anchorMin = rect.anchorMax = Vector2.zero;
+        rect.sizeDelta = new Vector2(routeTime.ToString("0.##").Length * .38f + .46f, .78f);
+        rect.anchoredPosition = (from + to) * 0.5f + new Vector2(offsetX, offsetY);
+        var labelObject = new GameObject("Seconds", typeof(TextMeshProUGUI));
+        labelObject.transform.SetParent(rect, false);
 
         TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
         label.font = TMP_Settings.defaultFontAsset;
         label.text = routeTime.ToString("0.##");
         label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.black;
-        label.fontSize = 1.5f;
+        label.color = new Color32(255, 241, 205, 255);
+        label.fontSize = .62f;
         label.fontStyle = FontStyles.Bold;
         
         label.raycastTarget = false;
 
-        RectTransform rect = label.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.zero;
-        rect.sizeDelta = new Vector2(48, 20);
-        rect.anchoredPosition = (from + to) * 0.5f + new Vector2(offsetX, offsetY);
+        label.rectTransform.sizeDelta = rect.sizeDelta;
     }
 
     public void DrawMap(List<Junction> startJunctions , List<ITarget> targets){
@@ -255,7 +284,27 @@ public class MapDrawer : MonoBehaviour
         if (targets != null)
         {
             foreach (ITarget target in targets)
+            {
                 DrawTarget(target);
+                if (target is BombTarget)
+                    DrawFlag(bombFlag, target.transform.position, 1.32f);
+            }
+        }
+
+        foreach (var start in startJunctions)
+            DrawFlag(startFlag, start.transform.position, 1.02f);
+
+        // Mark the actual exit trigger's nearest junction, including on looping maps.
+        if (exitFlag && junctionPoints.Count > 0)
+        {
+            var dungeon = junctionPoints[0].GetComponentInParent<DungeonRoot>();
+            if (dungeon == null)
+                return;
+            foreach (var exit in dungeon.GetComponentsInChildren<EscapeCheck>())
+            {
+                var nearest = junctionPoints.OrderBy(j => (j.transform.position - exit.transform.position).sqrMagnitude).First();
+                DrawFlag(exitFlag, nearest.transform.position, -1.05f);
+            }
         }
     }
 
