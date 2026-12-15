@@ -1,0 +1,19 @@
+# Boom It Yourself
+
+## Design authority
+
+Read [the original design document](Docs/GameDesignDocument.md) for lore, tone and intended play. [Game design](Docs/GameDesign.md) records subsequent owner decisions. [Gameplay systems](Docs/GameplaySystems.md) describes the inspected implementation. When these differ, preserve the difference in documentation and seek approval before changing behavior.
+
+- The Evil Inc. intern solves handcrafted work orders using supplied machines and predefined dungeon routes. Keep experimentation easy, outcomes predictable and the physical workbench readable.
+- Confirmed targets include retaining wires and positions on Retry, restarting a running rice cooker on activation, and waiting followed by sleep when blocked. Treat these as pending implementation.
+- Label historical concepts and optional ideas explicitly. A feature list does not authorize implementation. Preserve functioning systems and seek human playtesting for puzzle quality, pacing, humour and readability.
+
+## Repository baseline
+
+Start with [Project state](Docs/ProjectState.md), [architecture](Docs/Architecture.md) and [workflow](Docs/Workflow.md). The onboarding baseline is commit 08f3d14. Check Git status before work and preserve unrelated edits, including local package changes.
+
+- Unity 6000.5.6f1. Check the actual active scene and build list. The four-level loader was found in lightingImprove, while LevelBasic is the enabled build scene.
+- Trace serialized UnityEvents, prefab overrides, active flags and script subscriptions before changing gameplay. Names and filenames differ in several places. Keep .meta identities intact.
+- PlayerInput.cs is generated. Check Assets/PlayerInput.inputactions and Workbench bindings when tracing input.
+- For verification, use [Testing](Docs/Testing.md). Report compilation, test discovery, actual runs and unverified behavior separately.
+- [Tasks](Docs/Tasks.md) lists proposals awaiting review. The onboarding assignment ends with documentation. It does not authorize implementing fixes, changing scenes or upgrading dependencies.
