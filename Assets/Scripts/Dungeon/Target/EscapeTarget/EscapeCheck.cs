@@ -19,9 +19,7 @@ public class EscapeCheck : MonoBehaviour
 
         if (other.TryGetComponent<HeroTarget>(out var heroTarget))
         {
-           Debug.Log("Hero hit by explosion");
-           Debug.Log("Hero component: " + other.gameObject.name);
-           heroTarget.Escape();
+            heroTarget.Escape();
         }
     }
 }

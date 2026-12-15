@@ -1,5 +1,23 @@
 # Regression risks
 
+## M1-01 update
+
+Repeated escape delivery was fixed and [verified](Testing.md) for two successive attempts. EscapeCheck still handles enter and stay. HeroTarget now suppresses repeat notifications per journey. Historical escape counts below describe the original reproduction. Movement after death and retained history remain open.
+
+## M1 findings superseding the static predictions below
+
+[Runtime log](Testing.md) records exact counts and execution limits. [Tasks](Tasks.md) separates independent fixes. All paths below are under Assets/Scripts unless specified.
+
+- **Two independent route failures.** Systems RouteManager.Awake:44 traverses the scene's Dungeon/Route/A through E. E has a connection with no destination. Recursion dereferences null at Dungeon/Route/RouteManager.cs:112. After LoadLevel, DungeonA's own RouteManager.Awake:47 reaches RenderRoutesWithRouteParents:174 with no MappingRouteRoot. Neither stopped the first scripted win.
+- **Startup references.** Seven prop GUIDs in lightingImprove did not resolve. The two torchWall diagnostics reference a GUID that does resolve to Assets/Prefabs/Dungeons/torchWall.prefab. Investigate nested references before treating the asset as deleted. Book prop names alone do not prove the field book is broken.
+- **Terminal events.** EscapeCheck handles enter and stay. HeroTarget.Escape checks death only. HeroEscaped accumulated 144 entries across the failure and retry boundary. Death emitted once, yet the hero moved from C to E after the clock stopped. No duplicated death observed.
+- **Attempt boundaries.** Reset before load throws. Reset and Retry leave history and time intact. A running clock also crossed a level change. Rebuilding endpoints removed the wired solution on Reset. Retry with moved devices remains a manual check.
+- **Output lifetime.** Old objects persisted during synchronous lookups. After destruction, EndTimer.Target compared Unity-null on both reset paths and subsequent levels. Repeated names and first-match selection are the likely mechanism. Managed targetName still allowed observed events. A guaranteed exception or broken delivery on every retry would overstate the evidence.
+- **Dungeon progression.** DoorOpenBarrier starts using its renderer before Start initializes it. Errors occurred twice on D and once per E load. Door2 later changed F-G correctly, yet movement did not resume. Door1 on E changed its flag without changing C-D. The final bomb path remains closed under the tested toggle. See [four-level review](ProjectState.md).
+- **Still unverified.** Whether frame rate changes the two-second solution, whether D1-G visually skips a segment, mouse-level playability, actual final victory handling, LevelBasic terminal exceptions and standalone behavior. No confirmed failure for these paths.
+
+## Historical onboarding predictions
+
 ## Where current behavior conflicts with confirmed design
 
 | Priority | Verified mismatch | Regression to watch |

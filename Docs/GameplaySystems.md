@@ -1,5 +1,13 @@
 # Gameplay lifecycle
 
+## Current player flow in lightingImprove
+
+SimpleStartMenu instantiates Assets/Resources/WorkbenchHUD.prefab, hides the old panel and loads index 0 automatically. WorkbenchHud shows the one-based level number and Run and Reset. Run starts BeginTimer and disables repeat runs. Reset remains available during execution. F8 toggles the old developer controls in Editor or development builds.
+
+LevelChecker calls ShowMenu. The result card blocks wiring and camera movement until a selection. Escape offers Retry only. A win offers Next Level, or Play Again from the final index. Play Again returns to index 0. The new buttons clear simulation time and history before rebuilding. Retry and Reset still call ResetAndLoadHero and reconstruct devices and wires are lost. Old bombs and dungeon roots are deactivated before deferred destruction so active-only searches bind current outputs.
+
+The earlier lifecycle below describes the underlying callbacks and pre-HUD behavior. Use the new toolbar for player tests.
+
 ## Design comparison
 
 The [owner decisions](GameDesign.md) describe desired behavior. The numbered lifecycle below describes current code. No gameplay changes accompanied this comparison.

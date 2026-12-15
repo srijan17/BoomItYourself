@@ -1,5 +1,13 @@
 # Boom It Yourself
 
+## Implementation and verification
+
+1. Read [Decisions](Docs/Decisions.md) and select an approved [task](Docs/Tasks.md). Confirm its scope, expected behavior and acceptance checks. Preserve existing changes. M1 authorizes investigation and documentation only.
+2. Record Git status, revision, Unity version, active scene, dirty state and Console baseline. Use lightingImprove for the integrated reproduction. LevelBasic is still the enabled build entry. Obtain explicit approval before changing build settings, timings or intended puzzle solutions.
+3. Reproduce before editing. For an approved fix, change only the relevant code or serialized data. Keep asset GUIDs, Unity and package versions stable. Avoid saving unrelated scene changes.
+4. Verify compilation, repeat the original reproduction, then exercise adjacent success, failure, Retry and progression paths in [Testing](Docs/Testing.md). Record event counts and inspect bindings after deferred destruction. Distinguish direct method calls from real pointer input.
+5. Stop Play Mode, check scene state and Git diff, document remaining risks and report actual results. Keep unresolved design questions separate from bug fixes.
+
 ## Design authority
 
 Read [the original design document](Docs/GameDesignDocument.md) for lore, tone and intended play. [Game design](Docs/GameDesign.md) records subsequent owner decisions. [Gameplay systems](Docs/GameplaySystems.md) describes the inspected implementation. When these differ, preserve the difference in documentation and seek approval before changing behavior.

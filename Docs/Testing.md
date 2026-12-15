@@ -1,5 +1,56 @@
 # Verification record and proposed tests
 
+## Player flow regression check
+
+In lightingImprove, enter play without using LoadLevel. Expect Level 01 / 04, Run and Reset. Run unwired, let the hero escape and leave the report open. Only Retry should appear. Retry, connect Begin → two-second candle → Explode, and Run. Expect a win card with Next Level only. Advance and inspect index 1 and live output references. Reset mid-run should return to idle on the same index.
+
+Passed in Unity Play Mode with MCP EventSystem raycasts and pointer-click dispatch, scripted wire creation and real hero contacts. Game view captures checked the bottom toolbar and both result states. The retry and next-level transitions cleared the clock and history. A separate test invoked ShowMenu(true) at each index and clicked through 01→02→03→04→01, including Play Again. This did not solve the later puzzles. F8 and physical mouse input were not tested. Earlier M1 records describe the old controls.
+
+## M1-01 regression check · 15 December 2026
+
+Passed in lightingImprove using MCP button callbacks, real trigger contacts and scripted wire creation. Unity compiled the scripts. An initial session lost the manager singleton and showed WireManager null references during editor refresh. That session was discarded. In the replacement session an early Start before loading was cleared with ResetSimulation before the measured runs.
+
+| Sequence | Cumulative history and observed UI |
+|---|---|
+| Load first puzzle, Start unwired, remain at E | One HeroEscaped, one OtherFailure signal, Retry active. |
+| Retry, Start unwired, remain at E | Two HeroEscaped and two OtherFailure signals total. Counts stayed fixed across further frames. Retry appeared and later became inactive. |
+| Reset, connect Begin → two-second candle → Explode, Start | One explosion, one death and still two escapes after reaching E. NextLevel appeared and later became inactive. |
+| Fresh Play Mode, repeat wired win and invoke active NextLevel promptly | One explosion, one death, zero escape or failure signals. Reached index 1. Both outputs still compared Unity-null after deferred destruction (M1-05). |
+
+The count is per hero per journey. Retry still retains prior history (M1-06), so compare deltas. No physical pointer or multi-hero test was run. Menu visibility duration remains a separate observation. Editor returned to Edit Mode with a clean scene.
+
+## M1 Play Mode log before M1-01 · 15 December 2026
+
+Unity 6000.5.6f1, e64cf1c, lightingImprove, one continuous session. MCP invoked active interactable Button.onClick events by object name. For connections, checked CanConnectTo then invoked WireManager.StartWire and CompleteWire by reflection. Removal called WireConnection.DestroyConnection. Diagnostic output triggers used EndTimer.StartTimer directly. No event injection, timing edits, scene saves or player build. Editor focus and queued player-loop updates helped advance slow frames. Times below are game clock samples, not wall-clock benchmarks.
+
+| Step | Observation |
+|---|---|
+| Enter play | Index −1, zero elapsed, stopped, no wires. LoadLevel, Start and Reset available. Console contained RouteManager.FindAllRoutesWithTimings NullReferenceException at RouteManager.cs:112 via Awake:44 and missing prefab diagnostics. |
+| Reset before loading | Button callback threw NullReferenceException in LevelLoader.ResetAndLoadHero at levelLoader.cs:45. MCP caught the exception directly. Index stayed −1. |
+| LoadLevel | Index 0, one hero and Explode bound to BombTarget. UnassignedReferenceException for MappingRouteRoot at RouteManager.RenderRoutesWithRouteParents:174 via Awake:47 and levelLoader.cs:194. Play continued. |
+| Create, remove and reconnect | Begin→2 s candle gave one outgoing link and one destructible connection. Destroy was deferred. Reconnection succeeded with one outgoing link. Added candle→Explode. Three objects were initially visible including pending destruction, then two remained. |
+| Start wired | StartSimulation ×1 at Time.time 7.912755, Explode ×1 at 9.906968, HeroDied ×1 at simulation time 2.003828, no escape. NextLevel and Hide active. Clock stopped. Runner at C still running, later at E. |
+| Hide then Reset | Old and new instances coexisted during callback. After frames, wires 2→0, output target compared Unity-null, elapsed 2.003828 and event history retained. |
+| Start unwired | Hero reached E. Retry and Hide active. HeroEscaped grew from 100 to 143 while elapsed stayed 5.428679. No additional explosion or death. |
+| Retry | Old and new heroes temporarily coexisted. New output again compared Unity-null. Escape count reached 144 by the next Start. No fresh clock or history. Reconnecting the same two links still produced another explosion and death. Cumulative StartSimulation 3, Explode 2, HeroDied 2, HeroEscaped 144. NextLevel active again. |
+| NextLevel | Reached index 1. Wires cleared after frames. Both output targets compared Unity-null. Invoking the second output still recorded DoorOpen. No evidence of a valid door action. |
+| LoadLevel to 2 | Two DoorOpenBarrier.Rotate null references at DoorOpenBarrier.cs:37 via Toggle:25. D1-G time 0. Start without wires stopped the runner at F. Invoking Door2 changed F-G to active. About one game second later the runner remained stopped and the simulation clock continued. |
+| LoadLevel to 3 | A third barrier error. Running clock carried into the new level before Start. Explode and DoorToggle targets compared Unity-null. Direct DoorToggle changed Door1 to open while C→D stayed inactive. Start took the hero through CC and later CA. |
+| LoadLevel at index 3 | New dungeon entity, same index 3, Door1 closed again, another barrier error. This exercised the same loader used by NextLevel. No final victory was simulated. |
+| Exit | MCP stopped play. Active lightingImprove scene reported clean. |
+
+Event totals are sampled history counts, not a fixed escape rate. The earlier inspection and preview used the same Console. Scene-open diagnostics named bookB, bookD, bookE, bookF, bookOpenB, plate_food_A, skull and two torchWall instances. AssetDatabase resolved torchWall's GUID only. See [technical debt](TechnicalDebt.md). No new exception was required to identify stale Unity objects. Their managed name remained usable during the observed run.
+
+## Manual reproduction and remaining verification
+
+1. Open Assets/Scenes/lightingImprove.unity, enter Play Mode, note the first error. Disable Console Error Pause if it prevents continuation. Before LoadLevel, click Reset. In a fresh run click LoadLevel once. Inspect Systems → LevelLoader index and the two distinct RouteManager stacks.
+2. Scroll to the table. Left-click BeginTimer's Complete connector (EndWireNode), then a two-second Candle's Start connector (StartWireNode). Right-click the middle of the resulting wire. Check the line disappears, then reconnect it. Connect the same candle's Complete connector to the Explode output's Start connector. Click Start. Watch C on the CRT and inspect Systems → SimulationManager → Simulation Events.
+3. On success, check NextLevel. For an independent loss, re-enter play, LoadLevel, leave Begin unwired and click Start. At E inspect the event list twice a second apart. Click Retry and inspect elapsed time, target references and the menu after frames. For wire retention, fail with only Begin→candle connected and move the candle first. Record positions and links before and after Retry.
+4. Repeat the win and click NextLevel. Inspect both outputs under EndParent. Use LoadLevel again for DungeonD, then again for DungeonE. Check each Junction's connections in the Inspector alongside the [level table](ProjectState.md). Compare door state and edge activation. Repeat LoadLevel at the last index and check instance replacement.
+5. Real cursor hit testing, UI occlusion, scroll, audio, visible CRT quality, position retention, a fully wired solution for indices 1–3 and the final win screen were not verified. Direct calls bypass pointer dispatch and may bypass presentation timing. LevelBasic received Edit Mode comparison only.
+
+## Earlier verification and future checks
+
 ## Owner-confirmed acceptance scenarios
 
 These are proposed tests for [the intended mechanics](GameDesign.md). They have not been run. Current code is expected to miss parts of each scenario.

@@ -3,6 +3,7 @@ using UnityEngine;
 public class HeroTarget : ITarget
 {
     public bool isDead = false;
+    private bool hasEscaped;
 
     public HeroRunner2 heroRunner; // Reference to the HeroRunner script
 
@@ -26,6 +27,7 @@ public class HeroTarget : ITarget
         {
             // heroRunner is the reference to the HeroRunner script, you can call its methods or access its properties here
             if(heroRunner!=null){
+                hasEscaped = false;
                 heroRunner.StartJourney(); // Show the hero runner object
             }
         }
@@ -34,6 +36,7 @@ public class HeroTarget : ITarget
 
     public override void ResetTarget()
     {
+        hasEscaped = false;
         if(heroRunner!=null){
             heroRunner.Reset(); // Hide the hero runner object
         }
@@ -53,11 +56,11 @@ public class HeroTarget : ITarget
 
     public void Escape()
     {
-        if(isDead)
+        if (isDead || hasEscaped || heroRunner == null)
             return;
-        if(heroRunner!=null){
-         SimulationManager.Instance.AddSimulationEvent(heroRunner.gameObject.name, SimulationEventType.HeroEscaped, SimulationManager.Instance.simulationElapsedTime);
 
-        }
+        hasEscaped = true;
+        var simulation = SimulationManager.Instance;
+        simulation.AddSimulationEvent(heroRunner.gameObject.name, SimulationEventType.HeroEscaped, simulation.simulationElapsedTime);
     }
 }

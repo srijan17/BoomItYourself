@@ -152,6 +152,8 @@ public class LevelLoader : MonoBehaviour
         {
             foreach (BombTarget bomb in existingBombs)
             {
+                // Exclude the previous target from this frame's output lookup.
+                bomb.gameObject.SetActive(false);
                 Destroy(bomb.gameObject);
             }
         }
@@ -187,6 +189,7 @@ public class LevelLoader : MonoBehaviour
         // Destroy any existing level instances
         foreach (Transform child in levelParent.transform)
         {
+            child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
         currLevelData = levelData;
