@@ -31,7 +31,7 @@ All paths below are relative to Assets/Scripts. ITimerNode and ITarget are abstr
 | File | Class | Responsibility |
 |---|---|---|
 | Assistant/AssistantAnimator.cs | AssistantAnimator | expression clip controls |
-| Assistant/AssistantController.cs | AssistantController | idle blinking and Animator states |
+| Assistant/AssistantController.cs | AssistantController | CRT movement, pointer and hero gaze, edit and simulation reactions, Animator states |
 | Assistant/AssistantTest.cs | AssistantTest | manual expression callbacks |
 | Assistant/AssistantVO/AssistantVoice.cs | AssistantVoice | await audio playback and stop |
 | Assistant/Dialogue/DialogueController.cs | DialogueController | TMP panel and cancellable continue button wait |

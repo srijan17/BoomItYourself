@@ -118,7 +118,10 @@ public class TutorialDirector : MonoBehaviour
             voice.Stop();
             stage.Clear();
             stage.ShowOverlay(false);
-            assistant.Hide();
+            if (assistant.IsAmbient && isActiveAndEnabled)
+                assistant.Show();
+            else
+                assistant.Hide();
 
             cancellation.Dispose();
             cancellation = null;

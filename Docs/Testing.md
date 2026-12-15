@@ -94,6 +94,6 @@ Use a disposable checkout for disruptive cases. Record first exception, frame ra
 | Retry during countdown and after both outcomes | Inspect current index, event list, elapsed time, old wires, target identities after one frame, door state and panel closure. Compare with a fresh load. |
 | Advance through all four assets | Inspect the level1 second output, both DungeonD branches including D1-G, DungeonE loop and Door1 match. Confirm final NextLevel behavior. |
 | Exercise timer variants | Compare repeat candle and cooker starts, music box pause/resume, gate starts before and after 0.3 seconds, and closing during countdown. Compare different frame rates. |
-| Inspect presentation | Scroll TV/table, compare map labels to actual edges, check Mock on escape and overlay cleanup. In bookTest exercise first/last page and rapid reversal. Record inaccessible controls separately. |
+| Inspect presentation | Scroll TV/table, compare map labels to actual edges, check the assistant's escape reaction without a Mock overlay. In bookTest exercise first/last page and rapid reversal. Record inaccessible controls separately. |
 
 Potential automated coverage includes asset consistency in Edit Mode and listener removal, trigger timing, repeated retry and outcome counts in Play Mode. No test code was added.

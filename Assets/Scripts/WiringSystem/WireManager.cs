@@ -4,6 +4,10 @@ using System.Linq;
 using UnityEngine.InputSystem;
 public class WireManager : MonoBehaviour
 {
+    public enum Edit { Connected, Removed, Placed }
+    public event System.Action<Edit> Edited;
+    public bool IsManipulating => IsDrawingWire || IsMovingObject;
+
 
     private PlayerInputActions inputActions;
 
@@ -234,6 +238,7 @@ public class WireManager : MonoBehaviour
             if(clickedWire.isDestructable)
             {
                 clickedWire.DestroyConnection();
+                Edited?.Invoke(Edit.Removed);
                 }
             else{
                 clickedWire.PlayRejectCancel();
@@ -552,6 +557,7 @@ public class WireManager : MonoBehaviour
 
         previewWire = null;
         startNode = null;
+        Edited?.Invoke(Edit.Connected);
     }
 
 
@@ -889,6 +895,7 @@ public class WireManager : MonoBehaviour
         if (movingObject != null)
         {
             movingObject.NotifyPlaced();
+            Edited?.Invoke(Edit.Placed);
         }
 
         ClearMovementState();

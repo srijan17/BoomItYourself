@@ -9694,11 +9694,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialReactionRouter
   events: {fileID: 1300408462}
   director: {fileID: 1300408461}
-  rules:
-  - trigger: 11
-    sequence: {fileID: 11400000, guid: 5b979b41ad39ea24f9151f12923ebdfc, type: 2}
-    onlyOnce: 0
-    important: 1
+  rules: []
   idleSequences: []
   minIdleSeconds: 30
   maxIdleSeconds: 50
@@ -15941,7 +15937,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14c85497ffa71d844b6c387e8b378a6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AssistantController
-  animator: {fileID: 0}
+  animator: {fileID: 2114957302}
+  workbench: {fileID: 973640873}
+  simulation: {fileID: 973640875}
+  dungeonCamera: {fileID: 990741326}
+  tutorial: {fileID: 1300408461}
+  glanceLeft: {fileID: -1187799470, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
+  glanceRight: {fileID: -659210977, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
+  concentrating: {fileID: -327338304, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
+  skeptical: {fileID: 2053275225, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
+  delighted: {fileID: -1462420206, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
+  surprised: {fileID: -1264009872, guid: d8cc4cfe7d09ac24f96c5302ae531fe6, type: 3}
   minBlinkInterval: 3
   maxBlinkInterval: 7
 --- !u!114 &2114957306
