@@ -8247,7 +8247,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1031121314
 Transform:
   m_ObjectHideFlags: 0
@@ -9513,8 +9513,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AssistantAnimator
   animator: {fileID: 0}
-  laughClip: {fileID: 7400000, guid: 48be15c786e428c42a0432aaac8b5221, type: 2}
-  normalClip: {fileID: 7400000, guid: e777484c5f6ceb94bbef09f056f567e7, type: 2}
+  laughClip: {fileID: 0}
+  normalClip: {fileID: 0}
 --- !u!1 &1283746718
 GameObject:
   m_ObjectHideFlags: 0
