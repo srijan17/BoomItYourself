@@ -45,6 +45,24 @@ public class AssistantController : MonoBehaviour
     private int gaze;
 
     public bool IsAmbient => workbench != null && simulation != null;
+    public Sprite Portrait => eyes != null ? eyes.overrideSprite : null;
+
+    public void ApproveTrainingStep()
+    {
+        if (IsAmbient)
+        {
+            nextEditReaction = Time.unscaledTime + 1.6f;
+            React(delighted, .85f);
+        }
+    }
+
+    public void ResetAttention()
+    {
+        hero = null;
+        nextEditReaction = 0;
+        if (tutorial == null || !tutorial.IsPlaying)
+            Play(AssistantExpression.Normal);
+    }
 
     [Header("Idle Behaviour")]
     [SerializeField] private float minBlinkInterval = 3f;

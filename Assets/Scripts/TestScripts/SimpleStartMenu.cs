@@ -17,6 +17,7 @@ public class SimpleStartMenu : MonoBehaviour
     private WireManager wiring;
     private CameraMover cameraMover;
     private bool showingResult;
+    private FirstAssignmentTraining training;
     private bool movingCamera;
     private readonly List<GameObject> developerControls = new();
 
@@ -29,7 +30,11 @@ public class SimpleStartMenu : MonoBehaviour
         Panel.SetActive(false);
         hud = Instantiate(Resources.Load<WorkbenchHud>("WorkbenchHUD"));
         references = hud.GetComponent<WorkbenchReferences>();
-        references.Initialize(loader.mapDrawer, SetWorkbenchBlocked);
+        references.Initialize(loader.mapDrawer, reading =>
+        {
+            SetWorkbenchBlocked(reading);
+            training?.SetReading(reading);
+        });
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
         hud.retry.onClick.AddListener(Retry);
@@ -52,15 +57,31 @@ public class SimpleStartMenu : MonoBehaviour
                 button.onClick.AddListener(RefreshLevel);
         }
 
-        if (loader.currentLevelIndex < 0)
-            Advance();
-        else
+        if (loader.currentLevelIndex >= 0)
+        {
             RefreshLevel();
+            return;
+        }
+
+        var director = FindFirstObjectByType<TutorialDirector>();
+        if (director != null)
+            training = director.BeginOrientation(hud, loader, wiring, begin, EnterWorkshop);
+        if (training != null)
+            SetWorkbenchBlocked(true);
+        else
+            Advance();
+    }
+
+    private void EnterWorkshop()
+    {
+        SetWorkbenchBlocked(false);
+        Advance();
     }
 
     private void Update()
     {
-        if ((Application.isEditor || Debug.isDebugBuild) && !showingResult && !references.panel.activeSelf &&
+        if ((Application.isEditor || Debug.isDebugBuild) && loader.currentLevelIndex >= 0 &&
+            !showingResult && !references.panel.activeSelf &&
             Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
         {
             foreach (var control in developerControls)
@@ -80,6 +101,7 @@ public class SimpleStartMenu : MonoBehaviour
         {
             hud.run.interactable = false;
             hud.runLabel.text = "RUNNING";
+            training?.SimulationStarted();
         }
     }
 
@@ -105,6 +127,7 @@ public class SimpleStartMenu : MonoBehaviour
         references.Close();
         HideMenu();
         hud.ShowLevel(loader.currentLevelIndex + 1, loader.levels.Count);
+        training?.LevelReady();
     }
 
     public void ShowMenu(bool win)
@@ -116,6 +139,7 @@ public class SimpleStartMenu : MonoBehaviour
         showingResult = true;
         SetWorkbenchBlocked(true);
         hud.ShowResult(win, loader.currentLevelIndex == loader.levels.Count - 1);
+        training?.ShowResult(win);
     }
 
     private void SetWorkbenchBlocked(bool blocked)

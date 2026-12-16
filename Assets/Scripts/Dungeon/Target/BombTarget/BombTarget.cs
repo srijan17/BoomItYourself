@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class BombTarget : ITarget
 {
+    public event System.Action Detonated;
     public GameObject bomb; 
 
     public GameObject explosionEffect; 
@@ -68,6 +69,7 @@ public class BombTarget : ITarget
             explosionEffect.SetActive(true); // Show the explosion effect
         }
         StartCoroutine(ExplosionRoutine());
+        Detonated?.Invoke();
 
     }
 

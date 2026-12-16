@@ -44,6 +44,7 @@ public class WireConnection : MonoBehaviour
 
     public WireNode StartNode => startNode;
     public WireNode EndNode => endNode;
+    public bool HasTimerBinding => boundConnectionAction != null;
     private WireCollider clickTarget;
 
 

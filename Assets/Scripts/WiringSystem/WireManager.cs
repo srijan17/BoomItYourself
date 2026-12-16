@@ -6,6 +6,7 @@ public class WireManager : MonoBehaviour
 {
     public enum Edit { Connected, Removed, Placed }
     public event System.Action<Edit> Edited;
+    public event System.Action<Transform> Moved;
     public bool IsManipulating => IsDrawingWire || IsMovingObject;
 
 
@@ -895,6 +896,8 @@ public class WireManager : MonoBehaviour
         if (movingObject != null)
         {
             movingObject.NotifyPlaced();
+            if (movingRoot != null && (movingRoot.position - moveStartPosition).sqrMagnitude > .0001f)
+                Moved?.Invoke(movingRoot);
             Edited?.Invoke(Edit.Placed);
         }
 

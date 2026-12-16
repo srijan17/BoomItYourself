@@ -15,7 +15,7 @@ Live Editor dirty state, Console, compilation, test discovery and Play Mode were
 
 ## 1. Executive summary
 
-Keep the existing magical CRT eye and develop her into the Evil Inc. intern's manager. She already moves, watches the pointer and hero, blinks and reacts to edits and simulation events. The project also has a sequence director, event hub, reaction router, illustration stage and audio playback. The largest gaps are reliable observations, coordination and authored content.
+Keep the existing magical CRT eye and develop her into the Evil Inc. intern's HR manager. She already moves, watches the pointer and hero, blinks and reacts to edits and simulation events. The project also has a sequence director, event hub, reaction router, illustration stage and audio playback. The largest gaps are reliable observations, coordination and authored content.
 
 Build one employee orientation in [level0.asset](../Assets/Levels/level0.asset). Teach a valid connection, leave the timing discovery to the player, react to results and offer one optional hint. Test with captions and existing art before commissioning voice or animation. Approve expansion only after human playtesting.
 

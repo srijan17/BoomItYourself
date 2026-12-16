@@ -1,5 +1,15 @@
 # Verification record and proposed tests
 
+## First assignment training · 16 December 2026
+
+Tested in lightingImprove with Unity 6000.5.6f1 on base 4af799f. Start with the welcome at level index -1. Read Controls and Begin Training. Scroll to the desk, click a candle body, move it and click again to place. Click the plunger's blue output and a candle's red input, then connect the same candle's output to the bomb control. Run and watch the result. The lesson credits a detonation after the requested steps. The existing win condition still determines progression.
+
+Unity compiled after full refresh. The Editor stayed on its initial frame during remote testing, so the checks used explicit Editor frame stepping. EventSystem raycasts and pointer-click dispatch exercised the briefing and Skip Training. Skip loaded index 0 with wiring and camera enabled. Reset during a run cleared history and left a live output. Opening the map hid the prompt and closing it restored the movement step.
+
+An unwired run recorded one start and one escape. Retry restored the practical. Scripted calls to WireManager's movement and wire creation methods advanced the prompts through movement, first link, second link and Run. The two-second circuit recorded one StartSimulation, one Explode and one HeroDied. The HUD reported training complete. Next Level reached index 1 with two live output targets after deferred destruction.
+
+Input System virtual mouse coordinates remained zero during remote testing. Physical mouse picking, scrolling, wire removal, cancellation, other aspect ratios and the detonation-with-escape result still need manual checks. Verify that placing without moving and connecting different candles cannot advance those steps. Discovery returned only the two mode suites. No automated test cases ran. The existing missing prefab and RouteManager preview errors (including MappingRouteRoot) were present before these changes. Play Mode stopped with a clean scene.
+
 ## Workbench reference checks
 
 Tested in lightingImprove with Unity UI raycasts and pointer-click dispatch. Inspected the Game view at 1366 × 624. Both tabs opened on click, page navigation worked, Close restored workbench controls and a loss while reading the map replaced it with Retry. After Retry, the book opened and closed, a scripted two-second circuit won, and Next Level refreshed the map. The simulation continued beneath the overlay. Physical keyboard Escape, other aspect ratios and player builds remain unverified.

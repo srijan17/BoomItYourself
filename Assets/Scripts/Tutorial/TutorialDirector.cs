@@ -18,6 +18,18 @@ public class TutorialDirector : MonoBehaviour
     private CancellationTokenSource cancellation;
     public bool IsPlaying { get; private set; }
 
+    // The practical leaves the CRT free to watch the pointer and react to gameplay.
+    public FirstAssignmentTraining BeginOrientation(WorkbenchHud hud, LevelLoader loader,
+        WireManager wiring, BeginTimer begin, System.Action enterWorkshop)
+    {
+        if (startSequence != null || IsPlaying || assistant == null || !assistant.IsAmbient)
+            return null;
+
+        var training = hud.gameObject.AddComponent<FirstAssignmentTraining>();
+        training.Initialize(assistant, loader, wiring, begin, hud, enterWorkshop);
+        return training;
+    }
+
     private async void Start()
     {
         if (startSequence != null)
