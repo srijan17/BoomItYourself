@@ -1,5 +1,13 @@
 # Verification record and proposed tests
 
+## CRT orientation · 16 December 2026
+
+Unity 6000.5.6f1 compiled the presentation changes on base 1fc83b9. In lightingImprove, Game view captures showed the briefing inside the CRT and the practical caption visible at both camera endpoints. The desk pose was set directly. EventSystem raycasts and scripted pointer clicks exercised Controls, Begin training, RUN, Retry, Next Level and Skip training. Skip entered index 0 with wiring enabled and no caption.
+
+With explicit Editor frame stepping, the unwired attempt recorded one StartSimulation and one HeroEscaped. Retry restored Move a Candle. Direct WireManager calls moved the middle candle and connected both wires. The prompts advanced through Connect, Finish and Run. The two-second circuit recorded one StartSimulation, one Explode and one HeroDied. Next Level reached index 1 with two live EndTimer targets after a frame. After final title and portrait adjustments, rechecked both pages and Skip. Play Mode stopped with a clean scene.
+
+No project test assemblies found under Assets. No automated suite run. Physical mouse input, scrolling and readability on other displays still need playtesting. Console history included null references and missing bookD and bookF prefabs.
+
 ## First assignment training · 16 December 2026
 
 Tested in lightingImprove with Unity 6000.5.6f1 on base 4af799f. Start with the welcome at level index -1. Read Controls and Begin Training. Scroll to the desk, click a candle body, move it and click again to place. Click the plunger's blue output and a candle's red input, then connect the same candle's output to the bomb control. Run and watch the result. The lesson credits a detonation after the requested steps. The existing win condition still determines progression.

@@ -3,76 +3,83 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Runtime-only placeholder artwork and copy, using the HUD's existing canvas and typeface.
+// Both transmissions live on the assistant's 1920 x 1080 world-space CRT.
 internal sealed class TrainingCard
 {
-    private static readonly Color Ink = new Color32(22, 52, 51, 255);
+    private static readonly Color Ink = new Color32(16, 12, 43, 255);
     private static readonly Color Paper = new Color32(255, 243, 209, 255);
-    private static readonly Color Gold = new Color32(255, 202, 105, 255);
+    private static readonly Color Gold = new Color32(255, 194, 87, 255);
     private readonly TMP_FontAsset font;
-    private readonly GameObject cover, strip;
-    private readonly RectTransform page;
-    private readonly Image portrait, icon;
-    private readonly TMP_Text issue, title, body, note, advance, task, hint;
-    private readonly GameObject skip;
+    private readonly GameObject cover, strip, skip;
+    private readonly Image portrait;
+    private readonly TMP_Text issue, body, note, advance, task, hint;
 
-    public TrainingCard(WorkbenchHud hud, UnityAction next, UnityAction dismiss)
+    public TrainingCard(Transform screen, TMP_FontAsset typeface, UnityAction next, UnityAction dismiss)
     {
-        font = hud.runLabel.font;
-        var shade = Block(hud.transform, "HR orientation", 0, 0, 0, 0, new Color32(7, 18, 23, 178));
-        shade.raycastTarget = true;
-        shade.rectTransform.anchorMin = Vector2.zero;
-        shade.rectTransform.anchorMax = Vector2.one;
-        cover = shade.gameObject;
-        page = Block(shade.transform, "Induction file", 0, 0, 756, 398, Paper).rectTransform;
-        Block(page, "Header", 0, 171, 756, 56, Ink);
-        Label(page, "EVIL INC.    /    HR", -253, 171, 196, 36, 19, Gold);
-        issue = Label(page, "", 109, 171, 473, 36, 17, Paper, TextAlignmentOptions.Right);
-        Block(page, "Portrait frame", -258, 29, 172, 182, Ink);
-        portrait = Block(page, "Manager", -258, 30, 150, 150, Color.white);
-        Label(page, "YOUR MANAGER", -258, -84, 178, 28, 16, Ink, TextAlignmentOptions.Center);
-        title = Label(page, "", 101, 99, 486, 55, 36, Ink);
-        body = Label(page, "", 101, 26, 486, 94, 22, Ink);
-        note = Label(page, "", 101, -71, 486, 93, 20, Ink);
-        Block(page, "Rule", 0, -121, 690, 2, Ink);
-        Button(page, "SKIP TRAINING", -245, -159, 202, Ink, Paper, dismiss);
-        advance = Button(page, "CONTROLS", 225, -159, 240, Ink, Gold, next);
+        font = typeface;
+        // The opaque tape replaces the dungeon picture and the roaming eyes during orientation.
+        var tape = Block(screen, "HR training tape", 0, 0, 1920, 1080, Ink);
+        cover = tape.gameObject;
+        tape.raycastTarget = true;
+        var page = tape.transform;
+        Block(page, "Phosphor", 0, 50, 1920, 660, new Color32(32, 26, 88, 255));
+        Block(page, "Bloom", 0, 100, 1920, 320, new Color32(47, 35, 117, 255));
+        for (int y = -528; y < 540; y += 16)
+            Block(page, "Scanline", 0, y, 1920, 4, new Color32(4, 0, 27, 50));
 
-        // Stay over the decorative banner, clear of the monitor and workbench.
-        var bar = Block(hud.transform, "Practical", 0, 0, 326, 156, Ink);
-        bar.rectTransform.anchorMin = bar.rectTransform.anchorMax = new Vector2(0, 1);
-        bar.rectTransform.anchoredPosition = new Vector2(177, -92);
+        Label(page, "<b><cspace=9>EVIL INC.</cspace></b>", 0, 446, 1100, 138, 122, Gold);
+        Label(page, "REC", 694, 425, 205, 76, 57, new Color32(255, 92, 86, 255));
+        Block(page, "Recording light", 596, 425, 32, 32, new Color32(255, 68, 60, 255));
+        Rule(page, 312);
+        issue = Label(page, "", 0, 312, 1230, 86, 62, Gold);
+        portrait = Block(page, "Presenter", 0, 102, 610, 398, Color.white);
+        portrait.preserveAspect = true;
+        // The source sprites have transparent margins around the eyelids.
+        portrait.rectTransform.localScale = new Vector3(1.35f, 1f, 1f);
+        body = Label(page, "", 0, -136, 1660, 162, 67, Paper);
+        note = Label(page, "", 0, -295, 1660, 148, 59, Gold);
+        Block(page, "Tracking", 0, -381, 1580, 4, Gold);
+        Button(page, "Skip training", -500, -448, 536, Paper, dismiss);
+        advance = Button(page, "", 365, -448, 810, Gold, next);
+
+        // Leave the live route visible. Only Skip takes pointer input during the practical.
+        var bar = Block(screen, "Live captions", 0, -398, 1920, 284, new Color32(31, 12, 24, 245));
         strip = bar.gameObject;
-        Block(bar.transform, "Edge", -161, 0, 4, 156, Gold);
-        icon = Block(bar.transform, "Manager", -121, 44, 58, 58, Color.white);
-        task = Label(bar.transform, "", -14, 44, 146, 48, 17, Gold);
-        hint = Label(bar.transform, "", 2, -28, 294, 86, 18, Paper);
-        skip = Button(bar.transform, "SKIP", 110, 44, 76, Gold, Ink, dismiss).transform.parent.gameObject;
+        Block(bar.transform, "Brass rule", 0, 139, 1920, 6, Gold);
+        task = Label(bar.transform, "", -150, 76, 1290, 88, 56, Gold, TextAlignmentOptions.Left);
+        hint = Label(bar.transform, "", 0, -35, 1620, 143, 64, Paper);
+        skip = Button(bar.transform, "Skip", 666, 76, 282, Gold, dismiss).transform.parent.gameObject;
         strip.SetActive(false);
-        SetPortrait(null);
+    }
+
+    private static void Rule(Transform page, float y)
+    {
+        foreach (int side in new[] { -1, 1 })
+        {
+            Block(page, "Rule", side * 741, y, 192, 5, Gold);
+            Block(page, "Star", side * 645, y, 24, 24, Gold).transform.localRotation =
+                Quaternion.Euler(0, 0, 45);
+        }
     }
 
     public void SetPortrait(Sprite sprite)
     {
-        if (cover.activeSelf)
-        {
-            var bounds = ((RectTransform)cover.transform).rect;
-            page.localScale = Vector3.one * Mathf.Min(1f, Mathf.Min(bounds.width / 790f, bounds.height / 430f));
-        }
-        if (portrait.sprite == sprite && portrait.enabled == (sprite != null))
-            return;
-        portrait.enabled = icon.enabled = sprite != null;
-        portrait.sprite = icon.sprite = sprite;
-        portrait.preserveAspect = icon.preserveAspect = true;
+        portrait.enabled = sprite != null;
+        portrait.sprite = sprite;
     }
 
-    public void Briefing(string section, string heading, string text, string detail, string button)
+    public void Briefing(string section, string text, string detail, string button)
     {
         issue.text = section;
-        title.text = heading;
         body.text = text;
         note.text = detail;
         advance.text = button;
+    }
+
+    public void Dispose()
+    {
+        Object.Destroy(cover);
+        Object.Destroy(strip);
     }
 
     public void Prompt(string heading, string text, bool canSkip = true)
@@ -90,18 +97,22 @@ internal sealed class TrainingCard
     }
 
     private TMP_Text Button(Transform parent, string text, float x, float y, float width,
-        Color background, Color foreground, UnityAction action)
+        Color foreground, UnityAction action)
     {
-        var target = Block(parent, text, x, y, width, 46, background);
+        var target = Block(parent, string.IsNullOrEmpty(text) ? "Advance tape" : text, x, y, width, 110, Color.clear);
         target.raycastTarget = true;
         var button = target.gameObject.AddComponent<Button>();
-        button.targetGraphic = target;
+        var caption = Label(target.transform, text, 0, 0, width - 10, 96, 58, foreground);
+        button.targetGraphic = caption;
+        var colors = button.colors;
+        colors.highlightedColor = new Color(1f, .76f, .55f);
+        button.colors = colors;
         button.onClick.AddListener(action);
-        return Label(target.transform, text, 0, 0, width - 10, 40, 18, foreground, TextAlignmentOptions.Center);
+        return caption;
     }
 
     private TMP_Text Label(Transform parent, string text, float x, float y, float w, float h,
-        float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.Left)
+        float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.Center)
     {
         var label = Rect(parent, "Label", x, y, w, h).gameObject.AddComponent<TextMeshProUGUI>();
         label.font = font;

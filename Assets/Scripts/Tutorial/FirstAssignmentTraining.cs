@@ -27,13 +27,13 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         begin = plunger;
         hud = view;
         enterWorkshop = enter;
-        card = new TrainingCard(hud, Next, Skip);
+        card = new TrainingCard(manager.GetComponentInParent<Canvas>().transform, hud.runLabel.font, Next, Skip);
         wiring.Moved += OnMoved;
         wiring.Edited += OnEdited;
         assistant.ApproveTrainingStep();
-        card.Briefing("01   /   EMPLOYEE ORIENTATION", "Welcome to Evil Inc.",
-            "I'm your HR manager. You're our new engineering intern. Adventurers keep raiding our dungeons. Your job is to stop them.",
-            "Watch the hero on the monitor. Time the blast for the moment they reach the bomb.", "CONTROLS");
+        card.Briefing("01   NEW INTERN ORIENTATION",
+            "Welcome to Magical Engineering.\nI'm your HR manager. You're the intern.",
+            "Stop the adventurer. Time the blast for when\nthey reach the bomb. Attendance is mandatory.", "Controls  >>");
     }
 
     private void Next()
@@ -42,9 +42,9 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         {
             step = Step.Controls;
             assistant.Play(AssistantExpression.LookAround);
-            card.Briefing("02   /   WORKBENCH CONTROLS", "Your first work order",
-                "Scroll between the monitor and desk. Left-click a device to pick it up. Move the mouse and click again to place it.",
-                "Click a blue output, then a red input. Right-click to cancel or remove a wire. RUN starts the hero and your circuit.", "BEGIN TRAINING");
+            card.Briefing("02   WORKBENCH PROCEDURE",
+                "Scroll between desk and CRT. Left-click to\npick up a device. Click again to place it.",
+                "Click blue out, then red in. Right-click to cancel\nor remove a wire. RUN starts the hero and circuit.", "Begin training  >>");
         }
         else if (step == Step.Controls)
             Enter();
@@ -68,7 +68,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (step != Step.Hidden && step != Step.Watch && assistant != null)
+        if ((step == Step.Welcome || step == Step.Controls) && assistant != null)
             card.SetPortrait(assistant.Portrait);
     }
 
@@ -159,16 +159,16 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         switch (step)
         {
             case Step.Move:
-                card.Prompt("01   MOVE A NODE", "Scroll to the desk. Click a candle's body, move it, then click to place it.");
+                card.Prompt("01   MOVE A CANDLE", "Scroll to the desk. Click a candle, move it,\nthen click to set it down.");
                 break;
             case Step.Connect:
-                card.Prompt("02   CONNECT TWO NODES", "Nicely placed. Click the plunger's blue output, then any candle's red input.");
+                card.Prompt("02   CONNECT THE PLUNGER", "Click the plunger's <color=#80BCFF>blue output</color>,\nthen a candle's <color=#FF8580>red input</color>.");
                 break;
             case Step.FinishCircuit:
-                card.Prompt("03   FINISH THE CIRCUIT", "The candle sends a signal when it burns out. Connect its blue output to the bomb control's red input.");
+                card.Prompt("03   FINISH THE CIRCUIT", "When it burns out, the candle signals. Wire its\n<color=#80BCFF>blue output</color> to the bomb control's <color=#FF8580>red input</color>.");
                 break;
             case Step.Run:
-                card.Prompt("04   RUN THE SIMULATION", "Click RUN. Watch the monitor to see when the bomb goes off.");
+                card.Prompt("04   RUN THE SIMULATION", "Click RUN. Watch the blast on this monitor.\nBlinking is at your discretion.");
                 break;
         }
     }
@@ -206,7 +206,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
 
     private void ShowCompletion()
     {
-        card.Prompt("TRAINING COMPLETE", "That's a blast, intern. Now let's see how you timed it.", false);
+        card.Prompt("TRAINING COMPLETE", "Detonation duly noted.\nTiming is a separate department.", false);
     }
 
     public void ShowResult(bool won)
@@ -231,6 +231,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
 
     private void OnDestroy()
     {
+        card?.Dispose();
         if (wiring != null)
         {
             wiring.Moved -= OnMoved;
