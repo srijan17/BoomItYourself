@@ -17,6 +17,7 @@ public class SimpleStartMenu : MonoBehaviour
     private WireManager wiring;
     private CameraMover cameraMover;
     private bool showingResult;
+    private Coroutine pendingWin;
     private FirstAssignmentTraining training;
     private bool movingCamera;
     private readonly List<GameObject> developerControls = new();
@@ -168,6 +169,37 @@ public class SimpleStartMenu : MonoBehaviour
         references.Close();
         showingResult = true;
         SetWorkbenchBlocked(true);
+        if (win)
+        {
+            pendingWin = StartCoroutine(RevealWin());
+            return;
+        }
+
+        ShowCard(false);
+    }
+
+    private System.Collections.IEnumerator RevealWin()
+    {
+        var hero = loader.heroParent.GetComponentInChildren<HeroTarget>();
+        if (movingCamera && hero)
+            cameraMover.FrameVictory(hero.transform.position);
+
+        float start = Time.unscaledTime;
+        while (Time.unscaledTime - start < HeroTarget.TumbleDuration)
+        {
+            if (movingCamera)
+                cameraMover.UpdateVictory(Time.unscaledTime - start);
+            yield return null;
+        }
+
+        if (movingCamera)
+            cameraMover.EndVictory();
+        pendingWin = null;
+        ShowCard(true);
+    }
+
+    private void ShowCard(bool win)
+    {
         hud.ShowResult(win, loader.currentLevelIndex == loader.levels.Count - 1);
         training?.ShowResult(win);
     }
@@ -195,6 +227,13 @@ public class SimpleStartMenu : MonoBehaviour
         if (!showingResult)
             return;
 
+        if (pendingWin != null)
+        {
+            StopCoroutine(pendingWin);
+            if (movingCamera)
+                cameraMover.EndVictory();
+            pendingWin = null;
+        }
         showingResult = false;
         hud.overlay.SetActive(false);
         SetWorkbenchBlocked(false);

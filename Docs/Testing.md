@@ -1,5 +1,15 @@
 # Verification record and proposed tests
 
+## Victory explosion · 17 December 2026
+
+Unity 6000.5.6f1, lightingImprove, base 4717f25. Before the change, the win overlay was visible in the HeroDied event frame and the runner continued past C. After compilation, Play Mode checks used MakeCompleteWire and HUD button callbacks with actual trigger contacts. No physical pointer input or automated test suite was used.
+
+- BombTarget activates the nested Boom prefab on both hits and misses. Fire, Shockwave, Trails, Embers, comic lettering, flash and audio are configured on the prefab. Shockwave diameter was reduced from 21 to 7.2 world units. The trigger and fixed-step hit window are unchanged.
+- Index 0, Begin → two-second candle → Explode. One StartSimulation, one Explode, one HeroDied, no escape. The clock stopped at 2.005 s. Game view captures showed the local blast and the hero tumbling clear. The overlay was hidden at 1.11 s and visible at 1.66 s after detonation. The one-second miss played the same particles and audio with no tumble or shake.
+- TableCam → Camera Mover → Zoom On Victory defaults off. DungeonCam size stayed 8.26. Enabling it in Play Mode gave a close-up at 5.62 and restored 8.26 and the original position by the card. Both modes bring the TV into view.
+- Next Level reached index 1 with one hero, cleared history and two live output references after deferred destruction. Unwired escape and Retry returned to index 1. Index 0 with a one-second candle logged one explosion, one escape and no death. Retry cleared history, left one hero and a live bomb binding. Rewiring the two-second candle won again.
+- Play Mode stopped with the scene clean. Existing scene diagnostics include missing prefabs and an unassigned MappingRouteRoot. Audio balance, later puzzle wins and player builds remain unverified. LevelBasic remains the only enabled build scene.
+
 ## CRT orientation · 16 December 2026
 
 Unity 6000.5.6f1 compiled the presentation changes on base 1fc83b9. In lightingImprove, Game view captures showed the briefing inside the CRT and the practical caption visible at both camera endpoints. The desk pose was set directly. EventSystem raycasts and scripted pointer clicks exercised Controls, Begin training, RUN, Retry, Next Level and Skip training. Skip entered index 0 with wiring enabled and no caption.

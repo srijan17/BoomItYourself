@@ -163,6 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombTarget
   targetName: 
+  targetType: 0
   bomb: {fileID: 6329925317569404497}
   explosionEffect: {fileID: 5071785231648576298}
   explosionRadiusCheck: {fileID: 9088340611814465170}

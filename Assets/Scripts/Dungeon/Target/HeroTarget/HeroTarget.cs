@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class HeroTarget : ITarget
 {
+    public const float TumbleDuration = 1.65f;
     public bool isDead = false;
     private bool hasEscaped;
 
@@ -36,6 +37,8 @@ public class HeroTarget : ITarget
 
     public override void ResetTarget()
     {
+        StopAllCoroutines();
+        isDead = false;
         hasEscaped = false;
         if(heroRunner!=null){
             heroRunner.Reset(); // Hide the hero runner object
@@ -45,12 +48,33 @@ public class HeroTarget : ITarget
 
     public void KillHero()
     {
-        if(isDead)
+        if (isDead || hasEscaped || heroRunner == null)
             return;
-        isDead = true;
-        if(heroRunner!=null){
-         SimulationManager.Instance.AddSimulationEvent(heroRunner.gameObject.name, SimulationEventType.HeroDied, SimulationManager.Instance.simulationElapsedTime);
 
+        isDead = true;
+        heroRunner.isRunning = false;
+        heroRunner.nextJunction = null;
+        StartCoroutine(Tumble());
+        var simulation = SimulationManager.Instance;
+        simulation.AddSimulationEvent(heroRunner.gameObject.name, SimulationEventType.HeroDied, simulation.simulationElapsedTime);
+    }
+
+    private System.Collections.IEnumerator Tumble()
+    {
+        var feed = CameraMover.DungeonFeed;
+        Vector3 launch = transform.position;
+        Quaternion facing = transform.rotation;
+        Vector3 direction = CameraMover.LaunchDirection(feed, launch);
+        Vector3 forward = feed ? feed.transform.forward : Vector3.forward;
+        Vector3 velocity = direction * 7 + Vector3.up * 13 - forward * 4;
+        Vector3 pivot = Vector3.up * .9f;
+        Vector3 axis = Vector3.Cross(Vector3.up, direction);
+        for (float t = 0; t < TumbleDuration; t += Time.unscaledDeltaTime)
+        {
+            Vector3 travel = velocity * t - Vector3.up * (12 * t * t);
+            Quaternion spin = Quaternion.AngleAxis(610 * t, axis);
+            transform.SetPositionAndRotation(launch + travel + pivot - spin * pivot, spin * facing);
+            yield return null;
         }
     }
 
