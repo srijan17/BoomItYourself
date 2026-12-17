@@ -6,16 +6,25 @@ public class FixedAspectRatio : MonoBehaviour
     [SerializeField] private float targetAspect = 16f / 9f;
 
     private Camera cam;
+    private Vector2Int lastSize;
 
-    void Awake()
+    private void OnEnable()
     {
         cam = GetComponent<Camera>();
+        lastSize = default;
         UpdateViewport();
     }
 
-    void UpdateViewport()
+    private void Update() => UpdateViewport();
+
+    private void UpdateViewport()
     {
-        float windowAspect = (float)Screen.width / Screen.height;
+        var size = new Vector2Int(Screen.width, Screen.height);
+        if (size == lastSize || size.x <= 0 || size.y <= 0)
+            return;
+
+        lastSize = size;
+        float windowAspect = (float)size.x / size.y;
         float scaleHeight = windowAspect / targetAspect;
 
         if (scaleHeight < 1f)

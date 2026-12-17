@@ -25,9 +25,9 @@ public class WorkbenchReferences : MonoBehaviour
 
     private static readonly (string title, string body)[] Lessons =
     {
-        ("First assignment", "The hero is heading for the exit. Your job is to time the blast for the moment they reach the bomb.\n\nOpen the map and add up the travel times to the bomb. Match that delay with the devices on your desk."),
-        ("Making a circuit", "Click a blue output, then a red input. Start at the plunger, pass through a candle and finish at the bomb control.\n\nClick Run to test your timing. Right-click a wire to remove it, or right-click mid-connection to cancel."),
-        ("The music box", "Send a signal to the start input to play the music box. A signal at its pause input stops the countdown.\n\nSend another start signal to resume from the time remaining. The box sends its output when the countdown finishes.")
+        ("First assignment", "Detonate the bomb as the hero reaches it.\n\nOpen the Dungeon Map. Add up the seconds from START to BOMB. Match that time with the devices on your desk."),
+        ("Making a circuit", "Click a blue output, then a red input. Wire the plunger to a candle and the candle to the bomb control.\n\nClick RUN to test. Right-click to cancel a wire or remove one."),
+        ("The music box", "A start signal begins the countdown. A pause signal freezes it.\n\nSend another start signal to resume. At zero, the box sends a signal through its blue output.")
     };
 
     public void Initialize(MapDrawer drawer, System.Action<bool> onReading)

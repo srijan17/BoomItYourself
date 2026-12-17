@@ -188,6 +188,9 @@ public class WireManager : MonoBehaviour
 
     private void Update()
     {
+        if (wiringCamera && !wiringCamera.pixelRect.Contains(PointerScreenPosition))
+            return;
+
         bool pointerOverUI =
             EventSystem.current != null &&
             EventSystem.current.IsPointerOverGameObject();

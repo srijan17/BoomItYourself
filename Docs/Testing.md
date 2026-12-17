@@ -1,5 +1,25 @@
 # Verification record and proposed tests
 
+## Opening and options · 17 December 2026
+
+Unity 6000.5.6f1 reported two enabled scenes, Opening followed by lightingImprove. Scripted EventSystem raycasts and clicks verified Options, mute, Back and Play. Volume stayed at zero through the scene change. Skipping orientation reached index 0 with one hero and a live bomb binding. A fresh Play Mode session retained mute. Unmute restored volume to one and Quit stopped Play Mode. Opening was left active and clean. Standalone quit and physical input were not tested.
+
+To reuse Assets/Prefabs/OptionsMenu.prefab, place an inactive instance in a scene with an EventSystem and wire the host button to OptionsMenu.Open. The prefab includes its own overlay canvas. Back and Escape hide it. It does not pause the host simulation.
+
+## Workbench visual pass · 17 December 2026
+
+Base 351cbff, Unity 6000.5.6f1, lightingImprove. The original 1280×576 view exposed extra room at both sides. The camera and overlay now share a centered 16:9 frame. During live resizing the measured camera and HUD bounds matched at 1280×576 (128 px side margins), 922×576 (about 29 px top and bottom) and 1920×1080 (full frame). A raycast in the left margin hit the mask. The 60° lens and adjusted monitor angle were checked in Play Mode before applying the final scene values.
+
+Inspected all four work orders and maps, the orientation screens, three book pages, level picker and result cards. Compiled successfully. Scripted EventSystem raycasts and clicks exercised the picker, book, map, Run, Retry and Next Level. Index 0 unwired recorded one start and one escape. After Retry, scripted wiring via the two-second candle recorded one start, one explosion and one death. Index 1 had one hero, clear history and two live output bindings after deferred destruction. Physical mouse wiring, player builds and later solutions remain unverified. LevelBasic is still the enabled build entry.
+
+### Assets for retouch
+
+1. **Field book** — Assets/StaticImages/simpleTimer.png, simple2.png and musicBox.png. Replace miniature script with large diagram labels. The second candle illustration should show a complete circuit. The printed 30 can be mistaken for the current timer value.
+2. **Device connectors** — Assets/Prefabs/TimerNodes/StartWireNode.prefab, EndWireNode.prefab and PauseWireNode.prefab. Enlarge the visible coloured collars and add distinct input, output and pause symbols so players can identify them from above.
+3. **Dungeon backdrop and exit** — Compare DungeonA/DungeonDeco and DungeonB/DungeonDeco2 with DungeonD/DungeonDeco4 and DungeonE/DungeonDeco5 under Assets/Prefabs/Dungeons. Balance the dark early backdrops and bright horizontal bands in the later rooms. Check the exit glow through Assets/Materials/TV/CRTCam.mat for smearing.
+4. **Desk edges** — Extend the wall and desk surroundings in lightingImprove to cover the black triangular gaps at the sides of the overhead view.
+5. **Toolbar artwork** — Separate the baked lettering and button faces in WorkbenchHUD, especially Run and the work order notice, so live states and longer labels fit cleanly.
+
 ## Victory explosion · 17 December 2026
 
 Unity 6000.5.6f1, lightingImprove, base 4717f25. Before the change, the win overlay was visible in the HeroDied event frame and the runner continued past C. After compilation, Play Mode checks used MakeCompleteWire and HUD button callbacks with actual trigger contacts. No physical pointer input or automated test suite was used.

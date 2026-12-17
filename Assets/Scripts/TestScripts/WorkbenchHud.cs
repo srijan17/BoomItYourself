@@ -39,23 +39,23 @@ public class WorkbenchHud : MonoBehaviour
         levelsButton.GetComponentInChildren<TMP_Text>().fontSize = 24;
 
         picker = new GameObject("Level picker", typeof(Image));
-        picker.transform.SetParent(transform, false);
+        picker.transform.SetParent(overlay.transform.parent, false);
         var shade = picker.GetComponent<Image>();
-        shade.color = new Color(0, 0, 0, .72f);
+        shade.color = overlay.GetComponent<Image>().color;
         shade.rectTransform.anchorMin = Vector2.zero;
         shade.rectTransform.anchorMax = Vector2.one;
         shade.rectTransform.sizeDelta = Vector2.zero;
 
         var panel = new GameObject("Orders", typeof(Image)).GetComponent<Image>();
         panel.transform.SetParent(picker.transform, false);
-        panel.color = new Color32(246, 217, 166, 255);
-        var border = panel.gameObject.AddComponent<Outline>();
-        border.effectColor = new Color32(99, 51, 29, 255);
-        border.effectDistance = new Vector2(6, 6);
+        var report = headline.transform.parent;
+        panel.sprite = report.GetComponent<Image>().sprite;
         int rows = (count + 1) / 2;
-        panel.rectTransform.sizeDelta = new Vector2(620, 252 + rows * 78);
+        panel.rectTransform.sizeDelta = new Vector2(642, 304 + rows * 78);
+        var paper = Instantiate(report.GetComponentInChildren<RawImage>(true), panel.transform);
+        paper.rectTransform.sizeDelta = panel.rectTransform.sizeDelta - new Vector2(38, 40);
         var title = Instantiate(headline, panel.transform);
-        title.text = "Select level";
+        title.text = "Select a level";
         title.rectTransform.anchoredPosition = Vector2.up * (54 + rows * 39);
 
         choices = new Button[count];
@@ -88,8 +88,12 @@ public class WorkbenchHud : MonoBehaviour
         if (!visible)
             return;
         for (int i = 0; i < choices.Length; i++)
-            choices[i].GetComponentInChildren<TMP_Text>().text =
-                i == current ? $"CURRENT {i + 1:00}" : $"LEVEL {i + 1:00}";
+        {
+            var label = choices[i].GetComponentInChildren<TMP_Text>();
+            label.text = i == current ? $"CURRENT  {i + 1:00}" : $"LEVEL  {i + 1:00}";
+            label.fontStyle = i == current ? FontStyles.Bold : nextLabel.fontStyle;
+            label.color = i == current ? headline.color : nextLabel.color;
+        }
     }
 
     public void SetRunning()
@@ -115,10 +119,10 @@ public class WorkbenchHud : MonoBehaviour
     public void ShowResult(bool won, bool last)
     {
         toolbar.SetActive(false);
-        headline.text = won ? "Level complete" : "Hero escaped";
+        headline.text = won ? (last ? "Shift complete" : "Level complete") : "Hero escaped";
         message.text = won
-            ? (last ? "Last order filed. Your shift is over, intern." : "Perfect timing, intern. Management is mildly impressed.")
-            : "The hero made it out. Management noticed.";
+            ? (last ? "Final order filed. Clock out, intern." : "Perfect timing, intern.\nManagement is mildly impressed.")
+            : "Management noticed.\nCheck the travel times on the map.";
         check.SetActive(won);
         cross.SetActive(!won);
         seal.color = won ? new Color32(27, 104, 85, 255) : new Color32(161, 54, 43, 255);

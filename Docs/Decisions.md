@@ -1,10 +1,8 @@
 # BIY decision record
 
-## D01 · Integrated gameplay scene · proposed 15 December 2026
+## D01 · Opening and integrated gameplay scenes · approved 17 December 2026
 
-Recommend Assets/Scenes/lightingImprove.unity for development and eventual build entry. It owns the four-level progression path, configured menu, CRT, assistant and map references. A scripted first win, escape, Retry and NextLevel all reached their handlers. [Comparison](ProjectState.md) and [runtime evidence](Testing.md) cover the remaining defects.
-
-**Approval pending.** Keep Assets/Scenes/LevelBasic.unity as the only enabled build scene until the owner approves a build-list change. Preserve LevelBasic as a comparison scene. No build changes were made or tested.
+The owner approved Opening as the first build scene and lightingImprove as the gameplay scene. Play loads the existing orientation and four work orders. LevelBasic remains on disk for comparison and was removed from the build list. SampleScene remains disabled.
 
 ## D02 · Confirmed owner rules from onboarding
 

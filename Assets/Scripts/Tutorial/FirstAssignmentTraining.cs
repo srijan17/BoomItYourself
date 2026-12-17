@@ -33,7 +33,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         assistant.ApproveTrainingStep();
         card.Briefing("01   NEW INTERN ORIENTATION",
             "Welcome to Magical Engineering.\nI'm your HR manager. You're the intern.",
-            "Stop the adventurer. Time the blast for when\nthey reach the bomb. Attendance is mandatory.", "Controls  >>");
+            "Detonate the bomb as the hero reaches it.\nAttendance is mandatory.", "Controls  >>");
     }
 
     private void Next()
@@ -43,8 +43,8 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
             step = Step.Controls;
             assistant.Play(AssistantExpression.LookAround);
             card.Briefing("02   WORKBENCH PROCEDURE",
-                "Scroll between desk and CRT. Left-click to\npick up a device. Click again to place it.",
-                "Click blue out, then red in. Right-click to cancel\nor remove a wire. RUN starts the hero and circuit.", "Begin training  >>");
+                "Scroll between the desk and monitor.\nClick to pick up a device. Click to place it.",
+                "Click a blue output, then a red input.\nRight-click to cancel or remove a wire.", "Begin training  >>");
         }
         else if (step == Step.Controls)
             Enter();
@@ -165,7 +165,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
                 card.Prompt("02   CONNECT THE PLUNGER", "Click the plunger's <color=#80BCFF>blue output</color>,\nthen a candle's <color=#FF8580>red input</color>.");
                 break;
             case Step.FinishCircuit:
-                card.Prompt("03   FINISH THE CIRCUIT", "When it burns out, the candle signals. Wire its\n<color=#80BCFF>blue output</color> to the bomb control's <color=#FF8580>red input</color>.");
+                card.Prompt("03   FINISH THE CIRCUIT", "Wire the candle's <color=#80BCFF>blue output</color> to the\nbomb control's <color=#FF8580>red input</color>.");
                 break;
             case Step.Run:
                 card.Prompt("04   RUN THE SIMULATION", "Click RUN. Watch the blast on this monitor.\nBlinking is at your discretion.");
@@ -213,8 +213,8 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
     {
         if (step == Step.Complete)
             hud.message.text = won
-                ? "Training complete. Perfect timing, intern. HR approves."
-                : "Training complete! The bomb went off. Try matching the blast to the hero's arrival.";
+                ? "Training complete. Perfect timing, intern.\nHR approves."
+                : "Training complete. The bomb went off.\nNow match the hero's arrival.";
         else if (!finished && !won)
             hud.message.text = "The hero escaped. Retry to continue your practical.";
         Unbind();
