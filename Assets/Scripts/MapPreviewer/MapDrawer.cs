@@ -4,13 +4,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.Linq;
 using System;
-using System.Reflection;
-public struct MinMaxRoute{
-    public Vector2 min;
-    public Vector2 max;
-}
 
-//TODO : add capability for doors , pressureplate , portal
 public class MapDrawer : MonoBehaviour
 {
     //Offset for drawing the map elements
@@ -47,313 +41,298 @@ public class MapDrawer : MonoBehaviour
         bombFlag = bomb;
     }
 
-    private void DrawFlag(Sprite sprite, Vector3 position, float height)
+    // A shallow side view keeps floors separate and shows turns into the room.
+    private float bottom, top;
+
+    private Vector2 Project(Vector3 p)
     {
-        if (!sprite)
-            return;
-
-        var flag = new GameObject(sprite.name, typeof(Image)).GetComponent<Image>();
-        flag.sprite = sprite;
-        flag.raycastTarget = false;
-        var rect = flag.rectTransform;
-        rect.SetParent(transform, false);
-        rect.anchorMin = rect.anchorMax = Vector2.zero;
-        rect.sizeDelta = new Vector2(1.76f, 1.76f * sprite.rect.height / sprite.rect.width);
-        rect.anchoredPosition = NormalizePosition(position) + new Vector2(offsetX, offsetY + height);
+        // Fan depth inward from both floors so routes on the far wall stay distinct.
+        float floor = top - bottom < 1f ? 0 : Mathf.InverseLerp(bottom, top, p.y);
+        return new Vector2(p.x - .25f * p.z, p.y + Mathf.Lerp(.29f, -.37f, floor) * p.z);
     }
 
-    public void DrawTarget(ITarget target)
+    private readonly List<Junction> junctions = new();
+    private readonly List<Rect> occupied = new();
+    private readonly List<(Vector2 start, Vector2 end, float seconds)> paths = new();
+
+    public void ClearCanvas()
     {
-
-        Sprite sprite = null;
-        
-        targetSprites.ForEach(entry =>
-        {
-            if (string.Equals(entry.targetType, target.targetType.ToString(), StringComparison.OrdinalIgnoreCase))
-            {
-                sprite = entry.sprite;
-            }
-        });
-        if (sprite == null)
-            return;
-
-        GameObject iconObject = new GameObject("Target: " + target.targetName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        iconObject.transform.SetParent(transform, false);
-        Image icon = iconObject.GetComponent<Image>();
-        icon.sprite = sprite;
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-
-        Vector2 position = NormalizePosition(target.transform.position);
-        RectTransform rect = icon.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.zero;
-        rect.anchoredPosition = new Vector2(
-            Mathf.Clamp(position.x + offsetX, 0, maxWidth),
-            Mathf.Clamp(position.y+0.5f + offsetY, 0, maxHeight));
-        rect.sizeDelta = targetIconSize;
-    }
-
-    //Draw mapPoint on map 
-    public void DrawMapPoint(Vector2 position)
-    {
-        if (mapPointPrefab == null)
-            return;
-
-      //draw a red circle with a center at the given position
-      Image mapPoint = Instantiate(mapPointPrefab, transform);
-    // Anchor the image to the canvas's bottom-left corner.
-    mapPoint.rectTransform.anchorMin = Vector2.zero;
-    mapPoint.rectTransform.anchorMax = Vector2.zero;
-      mapPoint.rectTransform.anchoredPosition = new Vector2(
-          Mathf.Clamp(position.x+offsetX, 0, maxWidth),
-          Mathf.Clamp(position.y+offsetY, 0, maxHeight)
-      );
- 
-      //Set Image height widht as 10 10 
-      mapPoint.rectTransform.sizeDelta = targetIconSize;
-
-    }
-
-    public void DrawJunction(Junction junction)
-    {
-        Debug.Log("Drawing junction: " + junction.name);
-        if (junction == null)
-            return;
-    
-        DrawMapPoint(NormalizePosition(junction.gameObject.transform.position));
-    }
-
-    public Vector2 NormalizePosition(Vector3 worldPosition){
-        //use world min max position and normalize to map locations 
-        float normalizedX = (worldPosition.x - minPosition.x) / (maxPosition.x - minPosition.x) * Mathf.Max(0, maxWidth - 2 * offsetX);
-        float normalizedY = (worldPosition.y - minPosition.y) / (maxPosition.y - minPosition.y) * Mathf.Max(0, maxHeight - 2 * offsetY);
-        return new Vector2(normalizedX, normalizedY);
-    }
-
-    public void ClearCanvas(){
         foreach (Transform child in transform)
         {
+            child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
-        minPosition = new Vector2(Mathf.Infinity, Mathf.Infinity);
-        maxPosition = new Vector2(Mathf.NegativeInfinity, Mathf.NegativeInfinity);
         mapName = "";
     }
 
-    public void CalibrateMap(List<Junction> startJunctions){
-
-       
-    
-       MinMaxRoute result = new MinMaxRoute{
-            min = new Vector2(Mathf.Infinity, Mathf.Infinity),
-            max = new Vector2(Mathf.NegativeInfinity, Mathf.NegativeInfinity)};
-       foreach (var startJunction in startJunctions)
-       {
-           result = RouteMinMaxer(startJunction, result);
-       }
-       minPosition = result.min;
-       maxPosition = result.max;
-
-       Debug.Log("Min Position: " + minPosition + ", Max Position: " + maxPosition);
-    }
-
-
-    public MinMaxRoute RouteMinMaxer(Junction startJunction , MinMaxRoute minMax){
-        return RouteMinMaxer(startJunction, minMax, new HashSet<Junction>());
-    }
-
-    private MinMaxRoute RouteMinMaxer(Junction startJunction, MinMaxRoute minMax, HashSet<Junction> visited){
-        if (startJunction == null || !visited.Add(startJunction))
-            return minMax;
-
-        Junction currentJunction = startJunction;
-      
-        //Temp List of minMax for each route
-        MinMaxRoute tempMinMax;
-        
-        foreach(var nextJunction in currentJunction.GetNextJunctions()){
-            tempMinMax = RouteMinMaxer(nextJunction.nextJunction, minMax, visited);
-            minMax.min.x = Mathf.Min(minMax.min.x, tempMinMax.min.x);
-            minMax.min.y = Mathf.Min(minMax.min.y, tempMinMax.min.y);
-            minMax.max.x = Mathf.Max(minMax.max.x, tempMinMax.max.x);
-            minMax.max.y = Mathf.Max(minMax.max.y, tempMinMax.max.y);
-        }
-
-        //Check with self 
-        minMax.min.x = Mathf.Min(minMax.min.x, currentJunction.gameObject.transform.position.x);
-        minMax.min.y = Mathf.Min(minMax.min.y, currentJunction.gameObject.transform.position.y);
-        minMax.max.x = Mathf.Max(minMax.max.x, currentJunction.gameObject.transform.position.x);
-        minMax.max.y = Mathf.Max(minMax.max.y, currentJunction.gameObject.transform.position.y);
-        
-
-        return minMax;
-    }
-
-    private static readonly Color[] routeColors = {
-        new Color32(163, 57, 37, 255), new Color32(52, 111, 71, 255),
-        new Color32(31, 93, 108, 255), new Color32(149, 99, 34, 255),
-        new Color32(83, 60, 103, 255), new Color32(98, 60, 65, 255)
-    };
-
-    public void DrawLine(Vector2 from, Vector2 to, Color color)
+    public void CalibrateMap(List<Junction> starts)
     {
-        if (routePrefab == null)
-            return;
-
-        Image line = Instantiate(routePrefab, transform);
-        line.color = color;
-        RectTransform rt = line.rectTransform;
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.zero;
-        rt.pivot = new Vector2(0, 0.5f);
-
-        Vector2 start = new Vector2(
-            Mathf.Clamp(from.x + offsetX, 0, maxWidth),
-            Mathf.Clamp(from.y + offsetY, 0, maxHeight));
-        Vector2 end = new Vector2(
-            Mathf.Clamp(to.x + offsetX, 0, maxWidth),
-            Mathf.Clamp(to.y + offsetY, 0, maxHeight));
-        Vector2 dir = end - start;
-
-        rt.anchoredPosition = start;
-        rt.sizeDelta = new Vector2(dir.magnitude, 0.2f);
-        // Rotate only in the map plane (Z axis) so lines stay flat on the map.
-        rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-        rt.anchoredPosition3D = new Vector3(start.x, start.y, 0);
-    }
-
-    private static float GetRouteTime(object route)
-    {
-        if (route == null)
-            return 0f;
-
-        string[] timeNames = { "routeTime", "travelTime", "time", "duration" };
-        Type type = route.GetType();
-        foreach (string name in timeNames)
+        junctions.Clear();
+        var visited = new HashSet<Junction>();
+        var queue = new Queue<Junction>(starts);
+        minPosition = Vector2.positiveInfinity;
+        maxPosition = Vector2.negativeInfinity;
+        while (queue.Count > 0)
         {
-            FieldInfo field = type.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.IgnoreCase);
-            PropertyInfo property = type.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.IgnoreCase);
-            object value = field != null ? field.GetValue(route) : property != null && property.GetIndexParameters().Length == 0 ? property.GetValue(route, null) : null;
-            if (value != null)
-                return Convert.ToSingle(value);
-        }
-
-        return 0f;
-    }
-
-    private void DrawRouteTime(Vector2 from, Vector2 to, float routeTime)
-    {
-        var badge = new GameObject("Route Time", typeof(Image)).GetComponent<Image>();
-        badge.transform.SetParent(transform, false);
-        badge.raycastTarget = false;
-        badge.color = new Color32(56, 39, 56, 255);
-        var rect = badge.rectTransform;
-        rect.anchorMin = rect.anchorMax = Vector2.zero;
-        rect.sizeDelta = new Vector2(routeTime.ToString("0.##").Length * .38f + .46f, .78f);
-        rect.anchoredPosition = (from + to) * 0.5f + new Vector2(offsetX, offsetY);
-        var labelObject = new GameObject("Seconds", typeof(TextMeshProUGUI));
-        labelObject.transform.SetParent(rect, false);
-
-        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.font = TMP_Settings.defaultFontAsset;
-        label.text = routeTime.ToString("0.##");
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = new Color32(255, 241, 205, 255);
-        label.fontSize = .62f;
-        label.fontStyle = FontStyles.Bold;
-        
-        label.raycastTarget = false;
-
-        label.rectTransform.sizeDelta = rect.sizeDelta;
-    }
-
-    public void DrawMap(List<Junction> startJunctions , List<ITarget> targets){
-        DrawMap(startJunctions, (IEnumerable<ITarget>)targets);
-    }
-
-    public void DrawMap(List<Junction> startJunctions, IEnumerable<ITarget> targets){
-        List<Junction> junctionPoints = new List<Junction>();
-        DrawMap(startJunctions, new HashSet<Junction>(), junctionPoints);
-
-        // Draw points after all routes so they appear on top of the lines.
-        foreach (Junction junction in junctionPoints)
-            DrawJunction(junction);
-
-        // Draw target icons last so they remain visible above routes and points.
-        if (targets != null)
-        {
-            foreach (ITarget target in targets)
-            {
-                DrawTarget(target);
-                if (target is BombTarget)
-                    DrawFlag(bombFlag, target.transform.position, 1.32f);
-            }
-        }
-
-        foreach (var start in startJunctions)
-            DrawFlag(startFlag, start.transform.position, 1.02f);
-
-        // Mark the actual exit trigger's nearest junction, including on looping maps.
-        if (exitFlag && junctionPoints.Count > 0)
-        {
-            var dungeon = junctionPoints[0].GetComponentInParent<DungeonRoot>();
-            if (dungeon == null)
-                return;
-            foreach (var exit in dungeon.GetComponentsInChildren<EscapeCheck>())
-            {
-                var nearest = junctionPoints.OrderBy(j => (j.transform.position - exit.transform.position).sqrMagnitude).First();
-                DrawFlag(exitFlag, nearest.transform.position, -1.05f);
-            }
-        }
-    }
-
-    private void DrawMap(List<Junction> junctions, HashSet<Junction> visited, List<Junction> junctionPoints){
-        foreach (var junction in junctions)
-        {
-            if (junction == null || !visited.Add(junction))
+            var junction = queue.Dequeue();
+            if (!junction || !visited.Add(junction))
                 continue;
 
-            junctionPoints.Add(junction);
-
-            foreach (var next in junction.GetNextJunctions())
-            {
-                if (next.nextJunction == null)
-                    continue;
-
-                Junction endJunction = next.nextJunction;
-                float accumulatedRouteTime = GetRouteTime(next);
-                var chain = new HashSet<Junction> { junction };
-
-                // Hide intermediate junctions only along an unbranched route
-                // of the same type. Keep endpoints, branches and type changes.
-                while (!visited.Contains(endJunction) && chain.Add(endJunction))
-                {
-                    var outgoing = endJunction.GetNextJunctions()
-                        .Where(route => route.nextJunction != null).ToList();
-                    if (outgoing.Count != 1 ||
-                        !outgoing[0].routeType.Equals(next.routeType) ||
-                        chain.Contains(outgoing[0].nextJunction))
-                        break;
-
-                    accumulatedRouteTime += GetRouteTime(outgoing[0]);
-                    visited.Add(endJunction);
-                    endJunction = outgoing[0].nextJunction;
-                }
-
-                Color color = routeColors[Mathf.Abs((int)next.routeType) % routeColors.Length];
-                DrawLine(
-                    NormalizePosition(junction.transform.position),
-                    NormalizePosition(endJunction.transform.position),
-                    color);
-                DrawRouteTime(
-                    NormalizePosition(junction.transform.position),
-                    NormalizePosition(endJunction.transform.position),
-                    accumulatedRouteTime);
-
-                DrawMap(new List<Junction> { endJunction }, visited, junctionPoints);
-            }
+            junctions.Add(junction);
+            foreach (var route in junction.GetNextJunctions())
+                queue.Enqueue(route.nextJunction);
+        }
+        bottom = junctions.Min(j => j.transform.position.y);
+        top = junctions.Max(j => j.transform.position.y);
+        foreach (var junction in junctions)
+        {
+            var point = Project(junction.transform.position);
+            minPosition = Vector2.Min(minPosition, point);
+            maxPosition = Vector2.Max(maxPosition, point);
         }
     }
-    
+
+    private Vector2 Position(Component item)
+    {
+        var p = Project(item.transform.position);
+        var span = maxPosition - minPosition;
+        // Limit vertical stretch on long, shallow dungeons.
+        float width = maxWidth - 2 * (offsetX - .45f);
+        float height = Mathf.Min(maxHeight - 2 * offsetY, width * span.y / Mathf.Max(.01f, span.x) * 2.75f);
+        var center = new Vector2(maxWidth, maxHeight) * .5f;
+        var delta = p - (minPosition + maxPosition) * .5f;
+        return center + new Vector2(width * delta.x / Mathf.Max(.01f, span.x),
+            height * delta.y / Mathf.Max(.01f, span.y));
+    }
+
+    private Image Stamp(string title, Vector2 point, Vector2 size, Sprite sprite = null)
+    {
+        var image = new GameObject(title, typeof(Image)).GetComponent<Image>();
+        image.sprite = sprite;
+        image.raycastTarget = false;
+        var rect = image.rectTransform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = rect.anchorMax = Vector2.zero;
+        rect.anchoredPosition = point;
+        rect.sizeDelta = size;
+        return image;
+    }
+
+    private static readonly Color ink = new Color32(56, 39, 56, 255);
+    private static readonly Color paper = new Color32(255, 241, 205, 255);
+
+    private void Stroke(Vector2 a, Vector2 b, float thickness, Color color, bool route)
+    {
+        var line = route ? Instantiate(routePrefab, transform) :
+            Stamp("Guide", a, Vector2.one);
+        line.color = color;
+        line.raycastTarget = false;
+        var rect = line.rectTransform;
+        rect.anchorMin = rect.anchorMax = Vector2.zero;
+        rect.pivot = new Vector2(0, .5f);
+        rect.anchoredPosition = a;
+        var delta = b - a;
+        rect.sizeDelta = new Vector2(delta.magnitude, thickness);
+        rect.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+        if (!route)
+            rect.SetAsFirstSibling();
+    }
+
+    private static Rect BoundsAt(Vector2 point, Vector2 size) => new Rect(point - size * .5f, size);
+
+    private bool Available(Vector2 point, Vector2 size)
+    {
+        var box = BoundsAt(point, size + Vector2.one * .16f);
+        if (box.xMin < .55f || box.yMin < 0 || box.xMax > maxWidth - .55f || box.yMax > maxHeight)
+            return false;
+        foreach (var used in occupied)
+            if (box.Overlaps(used))
+                return false;
+        return true;
+    }
+
+    // Search the segment first. For short or crowded paths use a nearby callout.
+    private Vector2 Place(Vector2 anchor, Vector2 size, Vector2 along)
+    {
+        if (along != Vector2.zero)
+        {
+            foreach (float shift in new[] { 0f, -.12f, .12f, -.24f, .24f })
+            {
+                var point = anchor + along * shift;
+                if (Available(point, size))
+                    return Reserve(point, size);
+            }
+        }
+
+        for (float radius = .45f; radius < maxWidth + maxHeight; radius += .15f)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI / 8;
+                var point = anchor + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
+                if (!Available(point, size) || CrossesPath(point, size))
+                    continue;
+                Stroke(anchor, point, .045f, ink, false);
+                return Reserve(point, size);
+            }
+        }
+        Debug.LogWarning("Survey has no free label space.", this);
+        return anchor;
+    }
+
+    private bool CrossesPath(Vector2 point, Vector2 size)
+    {
+        var box = new Bounds(point, new Vector3(size.x + .1f, size.y + .1f, 1));
+        foreach (var path in paths)
+        {
+            var direction = path.end - path.start;
+            if (box.IntersectRay(new Ray(path.start, direction), out float distance) && distance <= direction.magnitude)
+                return true;
+        }
+        return false;
+    }
+
+    private Vector2 Reserve(Vector2 point, Vector2 size)
+    {
+        occupied.Add(BoundsAt(point, size));
+        return point;
+    }
+
+    private void DrawTime(Vector2 start, Vector2 end, float seconds)
+    {
+        string value = seconds.ToString("0.##");
+        var size = new Vector2(.48f * value.Length + .44f, .81f);
+        var point = Place((start + end) * .5f, size, end - start);
+        var badge = Stamp("Route Time", point, size, null);
+        badge.color = ink;
+        var label = new GameObject("Seconds", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        label.transform.SetParent(badge.transform, false);
+        label.rectTransform.sizeDelta = size;
+        label.font = TMP_Settings.defaultFontAsset;
+        label.fontSize = .64f;
+        label.fontStyle = FontStyles.Bold;
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = paper;
+        label.raycastTarget = false;
+        label.text = value;
+    }
+
+    private void Flag(Sprite sprite, Vector2 anchor)
+    {
+        if (!sprite)
+            return;
+        var size = new Vector2(1.85f, 1.85f * sprite.rect.height / sprite.rect.width);
+        Stamp(sprite.name, Place(anchor, size, Vector2.zero), size, sprite);
+    }
+
+    private HashSet<Junction> BuildPaths(List<Junction> starts, List<ITarget> targets)
+    {
+        var stops = new HashSet<Junction>(starts);
+        var incoming = junctions.ToDictionary(j => j, j => 0);
+        foreach (var j in junctions)
+            foreach (var edge in j.GetNextJunctions())
+                if (edge.nextJunction)
+                    incoming[edge.nextJunction]++;
+
+        foreach (var j in junctions)
+            if (incoming[j] != 1 || j.GetNextJunctions().Count != 1)
+                stops.Add(j);
+
+        foreach (var target in targets)
+        {
+            if (target is DoorTarget door && door.sourceJunction)
+                stops.Add(door.sourceJunction);
+            else
+                stops.Add(Nearest(target));
+        }
+
+        var dungeon = starts[0].GetComponentInParent<DungeonRoot>();
+        if (dungeon)
+            foreach (var exit in dungeon.GetComponentsInChildren<EscapeCheck>())
+                stops.Add(Nearest(exit));
+
+        // Keep both ends of a change in travel mode, even on a single corridor.
+        foreach (var j in junctions)
+            foreach (var edge in j.GetNextJunctions())
+                if (edge.nextJunction && edge.nextJunction.GetNextJunctions().Any(e => e.routeType != edge.routeType))
+                    stops.Add(edge.nextJunction);
+
+        foreach (var j in junctions.Where(stops.Contains))
+        {
+            foreach (var edge in j.GetNextJunctions())
+            {
+                var end = edge.nextJunction;
+                float seconds = edge.time;
+                while (end && !stops.Contains(end))
+                {
+                    var next = end.GetNextJunctions()[0];
+                    seconds += next.time;
+                    end = next.nextJunction;
+                }
+                if (!end)
+                    continue;
+                var a = Position(j);
+                var b = Position(end);
+                paths.Add((a, b, seconds));
+                var color = edge.routeType == RouteType.Stairs ?
+                    new Color32(31, 93, 108, 255) : new Color32(163, 57, 37, 255);
+                Stroke(a, b, .21f, color, true);
+            }
+        }
+        return stops;
+    }
+
+    private Junction Nearest(Component item) =>
+        junctions.OrderBy(j => (j.transform.position - item.transform.position).sqrMagnitude).First();
+
+    public void DrawMap(List<Junction> starts, IEnumerable<ITarget> targets)
+    {
+        occupied.Clear();
+        paths.Clear();
+        var landmarks = targets.Where(t => t != null).Distinct().ToList();
+        var stops = BuildPaths(starts, landmarks);
+        var bombs = new List<Vector2>();
+        foreach (var target in landmarks)
+        {
+            if (!target)
+                continue;
+            var sprite = targetSprites.Find(t => string.Equals(t.targetType,
+                target.targetType.ToString(), StringComparison.OrdinalIgnoreCase)).sprite;
+            if (!sprite)
+                continue;
+            var point = Position(target);
+            // The illustrated sprites have transparent margins around the central third.
+            var center = Reserve(point + Vector2.up * .24f, new Vector2(1.12f, 1.25f));
+            var icon = Stamp("Target: " + target.targetName, center, targetIconSize * .78f, sprite);
+            icon.preserveAspect = true;
+            if (target is BombTarget)
+                bombs.Add(center);
+        }
+
+        foreach (var junction in stops)
+        {
+            var point = Position(junction);
+            if (occupied.Any(rect => rect.Contains(point)))
+                continue;
+            Reserve(point, Vector2.one * .36f);
+            var dot = Stamp(junction.name, point, Vector2.one * .32f);
+            dot.color = ink;
+            dot.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        }
+
+        foreach (var path in paths.OrderBy(p => (p.end - p.start).sqrMagnitude))
+            DrawTime(path.start, path.end, path.seconds);
+
+        foreach (var bomb in bombs)
+            Flag(bombFlag, bomb);
+        foreach (var start in starts)
+            Flag(startFlag, Position(start));
+        var dungeon = starts[0].GetComponentInParent<DungeonRoot>();
+        if (dungeon)
+            foreach (var exit in dungeon.GetComponentsInChildren<EscapeCheck>())
+            {
+                var nearest = Nearest(exit);
+                Flag(exitFlag, Position(nearest));
+            }
+    }
 }

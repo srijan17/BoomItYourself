@@ -19,6 +19,9 @@ public class CandleRenderer : MonoBehaviour
     [Header("Start and complete node Item Animation")]
     [SerializeField] private GameObject CandleHolder;
     [SerializeField] private GameObject CandleFlame;
+    private SpriteRenderer flame;
+    private Light flameLight;
+    private float flickerPhase;
 
     [SerializeField] private float CandleMaxScale = 1.0f;
     [SerializeField] private float reduceRate = 0.1f; // Rate at which the flame reduces in size
@@ -61,11 +64,72 @@ public class CandleRenderer : MonoBehaviour
         SetSpeed(candleTimer.maxDuration);
         CandleHolder.SetActive(true);
         CandleFlame.SetActive(false);
+        CreateFlame();
         CandleHolder.transform.localScale = Vector3.one * CandleMaxScale;
         timerText.text = Mathf.CeilToInt(candleTimer.maxDuration).ToString();
     }
 
     
+
+    private void CreateFlame()
+    {
+        // Keep the soft particle as a halo. The silhouette needs a fixed size
+        // independent of the wax, which scales down to a tenth of its height.
+        flame = new GameObject("Flame core", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        flame.transform.SetParent(transform, false);
+        var texture = new Texture2D(48, 96, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < texture.height; y++)
+        for (int x = 0; x < texture.width; x++)
+        {
+            float h = (y + .5f) / texture.height;
+            float side = (x + .5f) / texture.width * 2 - 1;
+            float radius = 2.6f * Mathf.Sqrt(h) * (1 - h);
+            float edge = Mathf.Abs(side - .13f * h * h) / radius;
+            float heat = Mathf.Clamp01(1.5f - edge - h);
+            var color = Color.Lerp(new Color(1, .34f, .03f), new Color(1, .86f, .18f), heat);
+            color = Color.Lerp(color, new Color(1, 1, .87f), Mathf.SmoothStep(0, 1, heat * 3 - 2));
+            color.a = Mathf.Clamp01((1 - edge) * 9);
+            texture.SetPixel(x, y, color);
+        }
+        texture.Apply(false, true);
+        flame.sprite = Sprite.Create(texture, new Rect(0, 0, 48, 96), new Vector2(.5f, 0),
+            96, 0, SpriteMeshType.FullRect);
+        flame.enabled = false;
+        flickerPhase = transform.position.x * 4;
+        flameLight = LightNode.GetComponent<Light>();
+        if (flameLight)
+            flameLight.color = new Color(1, .56f, .19f);
+    }
+
+    private void LateUpdate()
+    {
+        flame.enabled = isPlaying;
+        CandleFlame.SetActive(isPlaying);
+        if (!isPlaying)
+            return;
+
+        float t = Time.time + flickerPhase;
+        float flicker = Mathf.PerlinNoise(t * 9, .4f) - .5f;
+        float lean = Mathf.PerlinNoise(t * 5, .8f) - .5f;
+        flame.transform.position = CandleFlame.transform.parent.position;
+        flame.transform.localRotation = Quaternion.Euler(0, 0, lean * 26);
+        flame.transform.localScale = new Vector3(.85f - flicker * .25f, 1.05f + flicker * .42f, 1);
+        if (flameLight)
+        {
+            flameLight.transform.position = flame.transform.position + Vector3.up * .26f;
+            flameLight.intensity = 1.5f + flicker;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (flame && flame.sprite)
+        {
+            Destroy(flame.sprite.texture);
+            Destroy(flame.sprite);
+        }
+    }
 
     public void SetSpeed(float maxTimeDuration){
             reduceRate = (CandleMaxScale- 0.1f) / maxTimeDuration;    
@@ -165,12 +229,6 @@ public class CandleRenderer : MonoBehaviour
             CandleHolder.transform.localScale = new Vector3(1, newScale, 1);
         }
 
-        if(isPlaying){
-            CandleFlame.SetActive(true);
-        }
-        else{
-            CandleFlame.SetActive(false);
-        }
     }
 
     // private Sprite getStartImageForTime(float timeElapsed)

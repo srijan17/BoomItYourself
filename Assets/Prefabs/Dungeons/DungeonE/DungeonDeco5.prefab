@@ -5743,6 +5743,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: CD-CE
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
       value: 1
       objectReference: {fileID: 0}
@@ -5842,6 +5846,14 @@ PrefabInstance:
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[1].time
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: C-D
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[1].routeId
+      value: C-CA
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
@@ -6314,6 +6326,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: D-E
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
       value: 0
       objectReference: {fileID: 0}
@@ -6521,6 +6537,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: A-B
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
       value: 1
       objectReference: {fileID: 0}
@@ -6605,6 +6625,10 @@ PrefabInstance:
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[1].time
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: B-C
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
@@ -6706,6 +6730,10 @@ PrefabInstance:
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].time
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: CB-CC
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
@@ -7291,6 +7319,10 @@ PrefabInstance:
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].time
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: CC-CD
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
@@ -8746,6 +8778,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: CA-CB
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive
       value: 1
       objectReference: {fileID: 0}
@@ -8841,6 +8877,10 @@ PrefabInstance:
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].time
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
+      propertyPath: nextJunctions.Array.data[0].routeId
+      value: CE-B
       objectReference: {fileID: 0}
     - target: {fileID: 4103427255408411477, guid: b735ebcd4da354a4ab644bf4f7e96323, type: 3}
       propertyPath: nextJunctions.Array.data[0].isActive

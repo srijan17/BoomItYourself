@@ -79,7 +79,8 @@ public class LevelLoader : MonoBehaviour
                     if(target != null)
                     {
                         endTimerComponent.Target=target;
-                        highLighterComponent.highLightable = endTimerComponent.GetComponent<HighLightable>();
+                        if (highLighterComponent != null)
+                            highLighterComponent.highLightable = target.GetComponent<HighLightable>();
                     endTimerComponent.eventType = endTimerNodeData.outputType;
                     }
             }
@@ -181,11 +182,16 @@ public class LevelLoader : MonoBehaviour
     }
     public void LoadLevel(LevelData levelData)
     {
-        if(currentLevelIndex+1 < levels.Count){
-            currentLevelIndex++;
-        }
+        LoadLevelAt(Mathf.Min(currentLevelIndex + 1, levels.Count - 1));
+    }
 
-        levelData = levels[currentLevelIndex];
+    public void LoadLevelAt(int index)
+    {
+        if (index < 0 || index >= levels.Count)
+            return;
+
+        currentLevelIndex = index;
+        var levelData = levels[index];
         // Destroy any existing level instances
         foreach (Transform child in levelParent.transform)
         {

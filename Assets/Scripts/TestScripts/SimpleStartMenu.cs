@@ -35,6 +35,7 @@ public class SimpleStartMenu : MonoBehaviour
             SetWorkbenchBlocked(reading);
             training?.SetReading(reading);
         });
+        hud.CreateLevelPicker(loader.levels.Count, OpenPicker, ClosePicker, SelectLevel);
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
         hud.retry.onClick.AddListener(Retry);
@@ -80,6 +81,13 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void Update()
     {
+        if (hud.PickingLevel)
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                ClosePicker();
+            return;
+        }
+
         if ((Application.isEditor || Debug.isDebugBuild) && loader.currentLevelIndex >= 0 &&
             !showingResult && !references.panel.activeSelf &&
             Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
@@ -99,8 +107,7 @@ public class SimpleStartMenu : MonoBehaviour
     {
         if (evt.EventType == SimulationEventType.StartSimulation)
         {
-            hud.run.interactable = false;
-            hud.runLabel.text = "RUNNING";
+            hud.SetRunning();
             training?.SimulationStarted();
         }
     }
@@ -112,13 +119,36 @@ public class SimpleStartMenu : MonoBehaviour
         RefreshLevel();
     }
 
+    private void OpenPicker()
+    {
+        SetWorkbenchBlocked(true);
+        training?.SetReading(true);
+        hud.SetPickerVisible(true, loader.currentLevelIndex);
+    }
+
+    private void ClosePicker()
+    {
+        hud.SetPickerVisible(false, loader.currentLevelIndex);
+        SetWorkbenchBlocked(false);
+        training?.SetReading(false);
+    }
+
+    private void SelectLevel(int index)
+    {
+        ClosePicker();
+        if (index != loader.currentLevelIndex)
+            LoadOrder(index);
+    }
+
     private void Advance()
     {
-        loader.simulationManager.ResetSimulation();
-        if (loader.currentLevelIndex == loader.levels.Count - 1)
-            loader.currentLevelIndex = -1;
+        LoadOrder((loader.currentLevelIndex + 1) % loader.levels.Count);
+    }
 
-        loader.LoadLevel(null);
+    private void LoadOrder(int index)
+    {
+        loader.simulationManager.ResetSimulation();
+        loader.LoadLevelAt(index);
         RefreshLevel();
     }
 

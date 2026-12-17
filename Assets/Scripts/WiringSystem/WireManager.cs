@@ -149,6 +149,7 @@ public class WireManager : MonoBehaviour
     private void Awake()
     {
         inputActions = new PlayerInputActions();
+        gameObject.AddComponent<WorkbenchCursor>();
 
         if (wiringCamera == null)
         {
@@ -166,6 +167,7 @@ public class WireManager : MonoBehaviour
 
     private void OnDisable()
     {
+        SetHover(null, null);
         inputActions?.Workbench.Disable();
 
         if (IsDrawingWire)
@@ -186,8 +188,6 @@ public class WireManager : MonoBehaviour
 
     private void Update()
     {
-        // if(!DungeonSimulation.isSimulationRunning){
-        // isHovering=false;
         bool pointerOverUI =
             EventSystem.current != null &&
             EventSystem.current.IsPointerOverGameObject();
@@ -215,19 +215,6 @@ public class WireManager : MonoBehaviour
         {
             HandleInitialRightClick();
         }
-        else{
-            HandleHover();
-        }
-
-        // if(isHovering){
-        //     Cursor.SetCursor(grabCursorTexture, hotSpot, cursorMode);
-           
-        // }
-        // else{
-        //     Cursor.SetCursor(normalCursorTexture, hotSpot, cursorMode);
-        // }
-        // }
-        
     }
 
     private void HandleInitialRightClick()
@@ -282,69 +269,43 @@ public class WireManager : MonoBehaviour
 
 
 
-       private void HandleHover()
+    internal bool UpdateHover(bool overUI)
     {
-        /*
-         * Nodes are checked before movable objects.
-         *
-         * Clicking a connection socket therefore starts a wire
-         * instead of moving the timer object behind it.
-         */
-
-        WireNode hoverNode = GetNodeUnderMouse();
-        HoverableObject hoverObject =
-            GetHoverableObjectUnderMouse();
-
-        HighLighter highLighter = GetHighLighterActorNode();
-
-        // HighLighter highLighter = hoverNode != null ? hoverNode.GetComponent<HighLighter>() : null;
-
-      
-        // if(hoverNode != null || hoverObject!=null )
-        // {
-        //     MovableWireObject movableObject = hoverNode.GetComponent<MovableWireObject>();
-
-        // }
-
-       
-        if(lastHighlightedHighLighter != null && highLighter == null){
-            lastHighlightedHighLighter.Unhighlight();
-            lastHighlightedHighLighter = null;
-        }
-        else if(lastHighlightedHighLighter != null && highLighter != null  &&  
-        highLighter != lastHighlightedHighLighter){
-            lastHighlightedHighLighter.Unhighlight();
-            lastHighlightedHighLighter = null;
-        }
-
-        if(lastHightlightedObject!=null && hoverObject==null){
-            UnHighlightHoverableObject(lastHightlightedObject);
-        }
-        else if(lastHightlightedObject!=null && hoverObject!=null  &&  
-        hoverObject.gameObject.GetEntityId()!=lastHightlightedObject.gameObject.GetEntityId()){
-            UnHighlightHoverableObject(lastHightlightedObject);
-        }
-
-        if (hoverObject != null )
+        if (!isActiveAndEnabled || overUI || IsMovingObject)
         {
-            HighlightHoverableObject(hoverObject);
-            lastHightlightedObject = hoverObject;
-           
+            SetHover(null, null);
+            return false;
         }
 
-         if(highLighter != null)
-            {
-            lastHighlightedHighLighter = highLighter;
-               highLighter.Highlight();
-            }
-      
-        
+        var node = GetNodeUnderMouse();
+        var target = node != null ? node.GetComponentInParent<HighLighter>() : GetHighLighterActorNode();
+        SetHover(IsDrawingWire ? null : GetHoverableObjectUnderMouse(), target);
+
+        if (node != null || target != null)
+            return true;
+
+        var movable = GetMovableObjectUnderMouse();
+        return !IsDrawingWire && ((movable != null && movable.CanMove) || GetWireUnderMouse() != null);
     }
 
-    // =========================================================
-    // Wire interaction
-    // =========================================================
+    private void SetHover(HoverableObject device, HighLighter target)
+    {
+        if (lastHighlightedHighLighter != target)
+        {
+            if (lastHighlightedHighLighter != null)
+                lastHighlightedHighLighter.Unhighlight();
+            lastHighlightedHighLighter = target;
+            if (target != null)
+                target.Highlight();
+        }
 
+        if (lastHightlightedObject != device)
+        {
+            UnHighlightHoverableObject(lastHightlightedObject);
+            lastHightlightedObject = device;
+            HighlightHoverableObject(device);
+        }
+    }
     private void HandleWireDrawing(bool pointerOverUI)
     {
         HighlightValidWireTargets();

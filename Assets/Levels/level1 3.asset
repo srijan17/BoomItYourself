@@ -23,21 +23,25 @@ MonoBehaviour:
   - time: 1
     routeId: A-B
   - time: 1
+    routeId: A-B
+  - time: 1
     routeId: B-C
   - time: 1
     routeId: C-D
   - time: 1
-    routeId: E-F
+    routeId: D-E
+  - time: 0
+    routeId: 
   - time: 1
-    routeId: 
-  - time: 0
-    routeId: 
-  - time: 0
-    routeId: 
-  - time: 0
-    routeId: 
-  - time: 0
-    routeId: 
+    routeId: C-CA
+  - time: 1
+    routeId: CA-CB
+  - time: 1
+    routeId: CB-CC
+  - time: 1
+    routeId: CC-CD
+  - time: 1
+    routeId: CD-B
   - time: 0
     routeId: 
   targetTime: 6
