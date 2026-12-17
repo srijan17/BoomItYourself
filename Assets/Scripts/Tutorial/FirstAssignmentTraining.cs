@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Session progress belongs to the runtime HUD. Each attempt resolves a fresh board.
+// Session progress belongs to the CRT orientation. Each attempt resolves a fresh board.
 public sealed class FirstAssignmentTraining : MonoBehaviour
 {
     private enum Step { Welcome, Controls, Move, Connect, FinishCircuit, Run, Watch, Complete, Hidden }
@@ -11,7 +11,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
     private WireManager wiring;
     private BeginTimer begin;
     private WorkbenchHud hud;
-    private TrainingCard card;
+    [SerializeField] private TrainingCard card;
     private Action enterWorkshop;
     private BombTarget bomb;
     private bool moved;
@@ -27,24 +27,20 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         begin = plunger;
         hud = view;
         enterWorkshop = enter;
-        card = new TrainingCard(manager.GetComponentInParent<Canvas>().transform, hud.runLabel.font, Next, Skip);
+        card.Hide();
         wiring.Moved += OnMoved;
         wiring.Edited += OnEdited;
         assistant.ApproveTrainingStep();
-        card.Briefing("01   NEW INTERN ORIENTATION",
-            "Welcome to Magical Engineering.\nI'm your HR manager. You're the intern.",
-            "Detonate the bomb as the hero reaches it.\nAttendance is mandatory.", "Controls  >>");
+        card.ShowWelcome();
     }
 
-    private void Next()
+    public void Next()
     {
         if (step == Step.Welcome)
         {
             step = Step.Controls;
             assistant.Play(AssistantExpression.LookAround);
-            card.Briefing("02   WORKBENCH PROCEDURE",
-                "Scroll between the desk and monitor.\nClick to pick up a device. Click to place it.",
-                "Click a blue output, then a red input.\nRight-click to cancel or remove a wire.", "Begin training  >>");
+            card.ShowControls();
         }
         else if (step == Step.Controls)
             Enter();
@@ -59,7 +55,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         enter?.Invoke();
     }
 
-    private void Skip()
+    public void Skip()
     {
         finished = true;
         Enter();
@@ -158,18 +154,10 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
         step = next;
         switch (step)
         {
-            case Step.Move:
-                card.Prompt("01   MOVE A CANDLE", "Scroll to the desk. Click a candle, move it,\nthen click to set it down.");
-                break;
-            case Step.Connect:
-                card.Prompt("02   CONNECT THE PLUNGER", "Click the plunger's <color=#80BCFF>blue output</color>,\nthen a candle's <color=#FF8580>red input</color>.");
-                break;
-            case Step.FinishCircuit:
-                card.Prompt("03   FINISH THE CIRCUIT", "Wire the candle's <color=#80BCFF>blue output</color> to the\nbomb control's <color=#FF8580>red input</color>.");
-                break;
-            case Step.Run:
-                card.Prompt("04   RUN THE SIMULATION", "Click RUN. Watch the blast on this monitor.\nBlinking is at your discretion.");
-                break;
+            case Step.Move: card.ShowPrompt(card.move); break;
+            case Step.Connect: card.ShowPrompt(card.connect); break;
+            case Step.FinishCircuit: card.ShowPrompt(card.finishCircuit); break;
+            case Step.Run: card.ShowPrompt(card.run); break;
         }
     }
 
@@ -206,7 +194,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
 
     private void ShowCompletion()
     {
-        card.Prompt("TRAINING COMPLETE", "Detonation duly noted.\nTiming is a separate department.", false);
+        card.ShowPrompt(card.complete);
     }
 
     public void ShowResult(bool won)
@@ -231,7 +219,6 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
 
     private void OnDestroy()
     {
-        card?.Dispose();
         if (wiring != null)
         {
             wiring.Moved -= OnMoved;

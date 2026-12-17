@@ -93,15 +93,11 @@ public class AssistantController : MonoBehaviour
             return;
 
         eyes = GetComponent<Image>();
-        eyes.raycastTarget = false;
-        eyes.preserveAspect = true;
-        eyes.rectTransform.sizeDelta = new Vector2(278, 264);
         screen = (RectTransform)eyes.canvas.transform;
         tableCamera = eyes.canvas.worldCamera;
         // Laugh animates the image's anchored position. Move its parent independently.
         perch = (RectTransform)transform.parent;
-        perch.anchoredPosition = new Vector2(-570, 305);
-        wanderX = -570;
+        wanderX = perch.anchoredPosition.x;
         nextWander = Time.unscaledTime + 3f;
     }
 

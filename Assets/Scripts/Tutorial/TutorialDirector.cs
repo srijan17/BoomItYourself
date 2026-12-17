@@ -12,6 +12,8 @@ public class TutorialDirector : MonoBehaviour
     [SerializeField] private AssistantVoice voice;
     [SerializeField] private TutorialEventHub events;
 
+    [SerializeField] private FirstAssignmentTraining training;
+
     [Header("Testing")]
     [SerializeField] private TutorialSequence startSequence;
 
@@ -22,10 +24,9 @@ public class TutorialDirector : MonoBehaviour
     public FirstAssignmentTraining BeginOrientation(WorkbenchHud hud, LevelLoader loader,
         WireManager wiring, BeginTimer begin, System.Action enterWorkshop)
     {
-        if (startSequence != null || IsPlaying || assistant == null || !assistant.IsAmbient)
+        if (training == null || startSequence != null || IsPlaying || assistant == null || !assistant.IsAmbient)
             return null;
 
-        var training = hud.gameObject.AddComponent<FirstAssignmentTraining>();
         training.Initialize(assistant, loader, wiring, begin, hud, enterWorkshop);
         return training;
     }

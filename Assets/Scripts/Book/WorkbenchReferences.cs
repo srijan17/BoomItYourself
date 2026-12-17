@@ -9,26 +9,15 @@ public class WorkbenchReferences : MonoBehaviour
     public Button bookButton, mapButton, closeButton, previous, next;
     public GameObject tabs, panel, bookView, mapView;
     public Transform mapMount;
-    public TMP_Text chapter, lesson, pageNumber;
+    public TMP_Text pageNumber;
     public Sprite startFlag, exitFlag, bombFlag;
-    public RawImage spread;
-    public GameObject bookPrefab;
-    public Material[] illustrations;
+    [SerializeField] private GameObject[] lessons;
+    [SerializeField] private BookAnimator book;
+    [SerializeField] private Camera bookCamera;
 
-    private BookAnimator book;
-    private GameObject model;
-    private Camera bookCamera;
-    private RenderTexture pages;
     private int page;
     private bool turning;
     private System.Action<bool> setReading;
-
-    private static readonly (string title, string body)[] Lessons =
-    {
-        ("First assignment", "Detonate the bomb as the hero reaches it.\n\nOpen the Dungeon Map. Add up the seconds from START to BOMB. Match that time with the devices on your desk."),
-        ("Making a circuit", "Click a blue output, then a red input. Wire the plunger to a candle and the candle to the bomb control.\n\nClick RUN to test. Right-click to cancel a wire or remove one."),
-        ("The music box", "A start signal begins the countdown. A pause signal freezes it.\n\nSend another start signal to resume. At zero, the box sends a signal through its blue output.")
-    };
 
     public void Initialize(MapDrawer drawer, System.Action<bool> onReading)
     {
@@ -40,17 +29,8 @@ public class WorkbenchReferences : MonoBehaviour
         previous.onClick.AddListener(() => StartCoroutine(Turn(-1)));
         next.onClick.AddListener(() => StartCoroutine(Turn(1)));
 
-        // Keep the loader's live drawing surface. Only its old world-space backing is retired.
-        var surface = (RectTransform)drawer.transform;
-        var backing = surface.parent.Find("Quad");
-        if (backing != null)
-            backing.gameObject.SetActive(false);
-        surface.SetParent(mapMount, false);
-        surface.anchorMin = surface.anchorMax = new Vector2(.5f, .5f);
-        surface.anchoredPosition3D = Vector3.zero;
-        surface.localRotation = Quaternion.identity;
-        surface.localScale = Vector3.one;
-        surface.sizeDelta = new Vector2(drawer.maxWidth, drawer.maxHeight);
+        panel.SetActive(false);
+        bookCamera.enabled = false;
     }
 
     private void Open(bool showBook)
@@ -63,8 +43,6 @@ public class WorkbenchReferences : MonoBehaviour
         mapView.SetActive(!showBook);
         if (showBook)
         {
-            if (book == null)
-                CreateBook();
             bookCamera.enabled = true;
             UpdatePage();
         }
@@ -88,30 +66,9 @@ public class WorkbenchReferences : MonoBehaviour
             Close();
     }
 
-    private void CreateBook()
-    {
-        // Render the physical book and its page turns in an isolated, shallow camera volume.
-        model = Instantiate(bookPrefab, new Vector3(0, -1000, 0), Quaternion.identity);
-        book = model.GetComponentInChildren<BookAnimator>();
-        for (int i = 0; i < Lessons.Length; i++)
-            book.pages[i].transform.Find("page1").GetComponent<Renderer>().sharedMaterial = illustrations[i];
-
-        pages = new RenderTexture(2048, 1024, 24);
-        spread.texture = pages;
-        bookCamera = new GameObject("Field book camera").AddComponent<Camera>();
-        bookCamera.transform.SetParent(model.transform, false);
-        bookCamera.transform.localPosition = Vector3.back * 2;
-        bookCamera.orthographic = true;
-        bookCamera.orthographicSize = .5f;
-        bookCamera.farClipPlane = 4;
-        bookCamera.clearFlags = CameraClearFlags.SolidColor;
-        bookCamera.backgroundColor = new Color32(47, 27, 24, 255);
-        bookCamera.targetTexture = pages;
-    }
-
     private IEnumerator Turn(int direction)
     {
-        if (turning || page + direction < 0 || page + direction >= Lessons.Length)
+        if (turning || page + direction < 0 || page + direction >= lessons.Length)
             yield break;
 
         turning = true;
@@ -128,18 +85,10 @@ public class WorkbenchReferences : MonoBehaviour
     private void UpdatePage()
     {
         book.firstPage.SetActive(true);
-        chapter.text = Lessons[page].title;
-        lesson.text = Lessons[page].body;
-        pageNumber.text = $"{page + 1}   /   {Lessons.Length}";
+        for (int i = 0; i < lessons.Length; i++)
+            lessons[i].SetActive(i == page);
+        pageNumber.text = $"{page + 1}   /   {lessons.Length}";
         previous.interactable = page > 0;
-        next.interactable = page < Lessons.Length - 1;
-    }
-
-    private void OnDestroy()
-    {
-        if (model != null)
-            Destroy(model);
-        if (pages != null)
-            Destroy(pages);
+        next.interactable = page < lessons.Length - 1;
     }
 }

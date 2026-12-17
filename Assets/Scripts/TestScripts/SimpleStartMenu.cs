@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -10,7 +9,7 @@ public class SimpleStartMenu : MonoBehaviour
     public GameObject StartButton;
     public GameObject Panel;
 
-    private WorkbenchHud hud;
+    [SerializeField] private WorkbenchHud hud;
     private WorkbenchReferences references;
     private LevelLoader loader;
     private BeginTimer begin;
@@ -20,7 +19,7 @@ public class SimpleStartMenu : MonoBehaviour
     private Coroutine pendingWin;
     private FirstAssignmentTraining training;
     private bool movingCamera;
-    private readonly List<GameObject> developerControls = new();
+    [SerializeField] private Button[] developerControls;
 
     private void Start()
     {
@@ -29,33 +28,26 @@ public class SimpleStartMenu : MonoBehaviour
         wiring = GetComponent<WireManager>();
         cameraMover = FindFirstObjectByType<CameraMover>();
         Panel.SetActive(false);
-        hud = Instantiate(Resources.Load<WorkbenchHud>("WorkbenchHUD"));
+        hud.overlay.SetActive(false);
         references = hud.GetComponent<WorkbenchReferences>();
         references.Initialize(loader.mapDrawer, reading =>
         {
             SetWorkbenchBlocked(reading);
             training?.SetReading(reading);
         });
-        hud.CreateLevelPicker(loader.levels.Count, OpenPicker, ClosePicker, SelectLevel);
+        hud.BindLevelPicker(loader.levels.Count, OpenPicker, ClosePicker, SelectLevel);
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
         hud.retry.onClick.AddListener(Retry);
         hud.next.onClick.AddListener(Advance);
         loader.simulationManager.onNewEvent.AddListener(OnSimulationEvent);
 
-        foreach (var button in FindObjectsByType<Button>(FindObjectsSortMode.None))
+        foreach (var button in developerControls)
         {
-            var action = button.onClick;
-            if (action.GetPersistentEventCount() == 0)
-                continue;
-
-            var target = action.GetPersistentTarget(0);
-            if (target != loader && target != begin && !(target is AssistantTest))
-                continue;
-
-            developerControls.Add(button.gameObject);
             button.gameObject.SetActive(false);
-            if (target == loader && action.GetPersistentMethodName(0) == nameof(LevelLoader.LoadLevel))
+            var action = button.onClick;
+            if (action.GetPersistentEventCount() > 0 && action.GetPersistentTarget(0) == loader &&
+                action.GetPersistentMethodName(0) == nameof(LevelLoader.LoadLevel))
                 button.onClick.AddListener(RefreshLevel);
         }
 
@@ -94,7 +86,7 @@ public class SimpleStartMenu : MonoBehaviour
             Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
         {
             foreach (var control in developerControls)
-                control.SetActive(!control.activeSelf);
+                control.gameObject.SetActive(!control.gameObject.activeSelf);
         }
     }
 

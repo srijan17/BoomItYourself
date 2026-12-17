@@ -1,5 +1,13 @@
 # Verification record and proposed tests
 
+## Editable UI hierarchy · 18 December 2026
+
+Unity 6000.5.6f1, base 594c6a2, lightingImprove. See [the hierarchy audit](UIHierarchy.md) for edit paths and preview instructions. The original scene had no HUD in Edit Mode. The revised scene reopened clean with one HUD, a mounted MapDrawer, the CRT training prefab and the book stage. The optional tutorial sequence was unassigned as before. C# compiled.
+
+Scripted EventSystem raycasts and click dispatch exercised both Continue buttons, the practical Skip button, book tabs, page turns, map, picker, Run, mid-run Reset, Retry and Next Level. Captures confirmed the welcome, controls and first task, book pages 1 and 3, first map and level picker. All four choices loaded with one hero and live output references after deferred destruction. One immediate picker probe was blocked during the level 4 sequence. Opening the picker after Reset succeeded. The unwired first attempt logged one StartSimulation and one HeroEscaped. After Retry and two scripted wires through the two-second candle, the next attempt logged one StartSimulation, one Explode and one HeroDied. Next Level reached index 1 with cleared history and both output references live. The final developer control bindings were checked after scene reload and Skip training reached index 0.
+
+Existing missing prefab and scene diagnostics remain. No automated test suite, physical mouse wiring, F8 keypress, standalone build or later puzzle solutions were tested in this pass.
+
 ## Opening and options · 17 December 2026
 
 Unity 6000.5.6f1 reported two enabled scenes, Opening followed by lightingImprove. Scripted EventSystem raycasts and clicks verified Options, mute, Back and Play. Volume stayed at zero through the scene change. Skipping orientation reached index 0 with one hero and a live bomb binding. A fresh Play Mode session retained mute. Unmute restored volume to one and Quit stopped Play Mode. Opening was left active and clean. Standalone quit and physical input were not tested.
