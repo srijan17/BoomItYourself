@@ -17,6 +17,59 @@ public class TutorialDirector : MonoBehaviour
     [Header("Testing")]
     [SerializeField] private TutorialSequence startSequence;
 
+    [Serializable]
+    private class StoryRule
+    {
+        public LevelData afterOrder;
+        public bool onFailure;
+        public TutorialSignal signal;
+        [Min(0)] public int minimumSignals;
+        public string requireFlag;
+        public string excludeFlag;
+        public TutorialSequence sequence;
+        public string setFlag;
+        public bool onlyOnce = true;
+    }
+
+    [Header("Story / first matching rule wins")]
+    [SerializeField] private List<StoryRule> stories = new();
+    private readonly HashSet<string> flags = new();
+    private readonly HashSet<StoryRule> completed = new();
+    private Task activePlayback = Task.CompletedTask;
+    private bool transitioning;
+
+    public async Task PlayStoryAsync(LevelData order, bool failed, WorkbenchHud hud)
+    {
+        var rule = stories.Find(r => r.afterOrder == order && r.onFailure == failed &&
+            r.sequence && (!r.onlyOnce || !completed.Contains(r)) &&
+            (string.IsNullOrWhiteSpace(r.requireFlag) || flags.Contains(r.requireFlag)) &&
+            !flags.Contains(r.excludeFlag) && events.Count(r.signal) >= r.minimumSignals);
+        if (rule == null || transitioning)
+            return;
+
+        transitioning = true;
+        hud.overlay.SetActive(false);
+        try
+        {
+            // Give a pending reaction time to release the shared stage.
+            Stop();
+            await activePlayback;
+            if (!this || !isActiveAndEnabled || !hud)
+                return;
+
+            if (await RunAsync(rule.sequence, hud))
+            {
+                completed.Add(rule);
+                if (!string.IsNullOrWhiteSpace(rule.setFlag))
+                    flags.Add(rule.setFlag);
+            }
+        }
+        finally
+        {
+            transitioning = false;
+        }
+    }
+
     private CancellationTokenSource cancellation;
     public bool IsPlaying { get; private set; }
 
@@ -37,10 +90,16 @@ public class TutorialDirector : MonoBehaviour
             await PlayAsync(startSequence);
     }
 
-    public async Task PlayAsync(TutorialSequence sequence)
+    public Task PlayAsync(TutorialSequence sequence)
     {
-        if (sequence == null || IsPlaying)
-            return;
+        if (sequence == null || IsPlaying || transitioning)
+            return Task.CompletedTask;
+
+        return activePlayback = RunAsync(sequence, null);
+    }
+
+    private async Task<bool> RunAsync(TutorialSequence sequence, WorkbenchHud hud)
+    {
 
         IsPlaying = true;
         cancellation = new CancellationTokenSource();
@@ -64,6 +123,16 @@ public class TutorialDirector : MonoBehaviour
 
                 switch (step.type)
                 {
+                    case TutorialStepType.Message:
+                        if (!hud)
+                            throw new InvalidOperationException("Message needs a work order story rule.");
+                        stage.ShowOverlay(false);
+                        await hud.ShowMessageAsync(step, token);
+                        break;
+
+                    case TutorialStepType.WaitForEvent when hud != null:
+                        throw new InvalidOperationException("Cannot wait for gameplay during a story.");
+
                     case TutorialStepType.ShowOverlay:
                         stage.ShowOverlay(true);
                         break;
@@ -117,24 +186,32 @@ public class TutorialDirector : MonoBehaviour
                         break;
                 }
             }
+            return !token.IsCancellationRequested;
         }
         catch (OperationCanceledException)
         {
-            // Normal when a tutorial is stopped.
+            return false;
         }
         catch (Exception exception)
         {
             Debug.LogException(exception, this);
+            return false;
         }
         finally
         {
-            voice.Stop();
-            stage.Clear();
-            stage.ShowOverlay(false);
-            if (assistant.IsAmbient && isActiveAndEnabled)
-                assistant.Show();
-            else
-                assistant.Hide();
+            if (voice) voice.Stop();
+            if (stage)
+            {
+                stage.Clear();
+                stage.ShowOverlay(false);
+            }
+            if (assistant)
+            {
+                if (assistant.IsAmbient && isActiveAndEnabled)
+                    assistant.Show();
+                else
+                    assistant.Hide();
+            }
 
             cancellation.Dispose();
             cancellation = null;

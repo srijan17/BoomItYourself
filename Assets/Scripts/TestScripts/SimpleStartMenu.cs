@@ -16,6 +16,8 @@ public class SimpleStartMenu : MonoBehaviour
     private WireManager wiring;
     private CameraMover cameraMover;
     private bool showingResult;
+    private TutorialDirector director;
+    private bool transitioning;
     private Coroutine pendingWin;
     private FirstAssignmentTraining training;
     private bool movingCamera;
@@ -38,8 +40,8 @@ public class SimpleStartMenu : MonoBehaviour
         hud.BindLevelPicker(loader.levels.Count, OpenPicker, ClosePicker, SelectLevel);
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
-        hud.retry.onClick.AddListener(Retry);
-        hud.next.onClick.AddListener(Advance);
+        hud.retry.onClick.AddListener(() => LeaveResult(true));
+        hud.next.onClick.AddListener(() => LeaveResult(false));
         loader.simulationManager.onNewEvent.AddListener(OnSimulationEvent);
 
         foreach (var button in developerControls)
@@ -51,13 +53,13 @@ public class SimpleStartMenu : MonoBehaviour
                 button.onClick.AddListener(RefreshLevel);
         }
 
+        director = FindFirstObjectByType<TutorialDirector>();
         if (loader.currentLevelIndex >= 0)
         {
             RefreshLevel();
             return;
         }
 
-        var director = FindFirstObjectByType<TutorialDirector>();
         if (director != null)
             training = director.BeginOrientation(hud, loader, wiring, begin, EnterWorkshop);
         if (training != null)
@@ -131,6 +133,33 @@ public class SimpleStartMenu : MonoBehaviour
         ClosePicker();
         if (index != loader.currentLevelIndex)
             LoadOrder(index);
+    }
+
+    private async void LeaveResult(bool retry)
+    {
+        if (!showingResult || transitioning)
+            return;
+
+        transitioning = true;
+        try
+        {
+            if (director && director.isActiveAndEnabled)
+                await director.PlayStoryAsync(loader.levels[loader.currentLevelIndex], retry, hud);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogException(exception, this);
+        }
+        finally
+        {
+            transitioning = false;
+        }
+
+        if (!this || !isActiveAndEnabled || !showingResult)
+            return;
+
+        if (retry) Retry();
+        else Advance();
     }
 
     private void Advance()

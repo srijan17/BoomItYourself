@@ -16,7 +16,8 @@ public enum TutorialStepType
 
     Speak,
     WaitForEvent,
-    WaitSeconds
+    WaitSeconds,
+    Message
 }
 
 [Serializable]
@@ -31,6 +32,12 @@ public class TutorialStep
     [Header("Illustration")]
     public ArtSlot slot;
     public Sprite image;
+
+    [Header("Work order message")]
+    public string sender;
+    public string title;
+    [TextArea] public string body;
+    public string reply;
 
     [Header("Waiting")]
     public TutorialSignal waitFor;

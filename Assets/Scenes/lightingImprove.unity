@@ -9737,6 +9737,25 @@ MonoBehaviour:
   events: {fileID: 1300408462}
   training: {fileID: 301273237}
   startSequence: {fileID: 0}
+  stories:
+  - afterOrder: {fileID: 11400000, guid: 7b976b33589a2b544833ad57c059fb9c, type: 2}
+    onFailure: 0
+    signal: 0
+    minimumSignals: 0
+    requireFlag: ""
+    excludeFlag: ""
+    sequence: {fileID: 11400000, guid: ba3944c7683f4cd4a2e578fc18a7a101, type: 2}
+    setFlag: hr.read
+    onlyOnce: 1
+  - afterOrder: {fileID: 11400000, guid: 2556352c4db219448a8f01fd21d692a4, type: 2}
+    onFailure: 0
+    signal: 0
+    minimumSignals: 0
+    requireFlag: "hr.read"
+    excludeFlag: ""
+    sequence: {fileID: 11400000, guid: ba3944c7683f4cd4a2e578fc18a7a102, type: 2}
+    setFlag: phone.answered
+    onlyOnce: 1
 --- !u!114 &1300408462
 MonoBehaviour:
   m_ObjectHideFlags: 0

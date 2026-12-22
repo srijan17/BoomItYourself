@@ -85,6 +85,33 @@ public class WorkbenchHud : MonoBehaviour
         runLabel.text = "RUN";
     }
 
+    public async System.Threading.Tasks.Task ShowMessageAsync(TutorialStep step,
+        System.Threading.CancellationToken token)
+    {
+        var acknowledged = new System.Threading.Tasks.TaskCompletionSource<bool>(
+            System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+        void Continue() => acknowledged.TrySetResult(true);
+
+        order.text = step.sender;
+        headline.text = step.title;
+        message.text = step.body;
+        retry.gameObject.SetActive(false);
+        next.gameObject.SetActive(true);
+        nextLabel.text = string.IsNullOrWhiteSpace(step.reply) ? "CONTINUE" : step.reply;
+        next.onClick.AddListener(Continue);
+        overlay.SetActive(true);
+        try
+        {
+            using (token.Register(() => acknowledged.TrySetCanceled(token)))
+                await acknowledged.Task;
+        }
+        finally
+        {
+            if (next) next.onClick.RemoveListener(Continue);
+            if (overlay) overlay.SetActive(false);
+        }
+    }
+
     public void ShowResult(bool won, bool last)
     {
         toolbar.SetActive(false);
