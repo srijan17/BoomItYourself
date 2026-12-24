@@ -296,6 +296,13 @@ public class MapDrawer : MonoBehaviour
         {
             if (!target)
                 continue;
+            if (target is PressurePlate plate && plate.mapMarker)
+            {
+                var marker = Instantiate(plate.mapMarker, transform, false);
+                marker.name = "Target: " + plate.targetName;
+                marker.anchoredPosition = Reserve(Position(plate), marker.sizeDelta);
+                continue;
+            }
             var sprite = targetSprites.Find(t => string.Equals(t.targetType,
                 target.targetType.ToString(), StringComparison.OrdinalIgnoreCase)).sprite;
             if (!sprite)

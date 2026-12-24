@@ -20,6 +20,7 @@ public class LevelLoader : MonoBehaviour
 
     [SerializeField] public List<Transform> TimerNodeSpawnPoints;
     [SerializeField] public List<Transform> EndTimerNodeSpawnPoints;
+    [SerializeField] public List<Transform> BeginTimerNodeSpawnPoints;
 
     //parent for timer loading
     // level data needs all timer nodes
@@ -213,7 +214,15 @@ public class LevelLoader : MonoBehaviour
         {
             Debug.LogError("DungeonRoot component not found on the level prefab.");
         }
-       ResetHero(levelData, dungeonRoot);
+        var plates = dungeonRoot.GetComponentsInChildren<PressurePlate>();
+        for (int i = 0; i < plates.Length; i++)
+        {
+            if (i < BeginTimerNodeSpawnPoints.Count && BeginTimerNodeSpawnPoints[i])
+                plates[i].SpawnSignal(BeginTimerNodeSpawnPoints[i]);
+            else
+                Debug.LogError($"Missing BeginTimer spawn point for {plates[i].name}", plates[i]);
+        }
+        ResetHero(levelData, dungeonRoot);
         InstantiateBomb(levelData.bombNode, dungeonRoot);
         InstantiateTimerNodes();
         InstantiateOutput();
