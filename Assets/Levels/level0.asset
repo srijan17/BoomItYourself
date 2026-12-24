@@ -33,12 +33,12 @@ MonoBehaviour:
   - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
     timerName: Candle
     maxDuration: 2
-  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
-    timerName: Candle
+  - timer: {fileID: 11400000, guid: 9ef3a47e745f25241b486cb76b852375, type: 2}
+    timerName: Battery1
+    maxDuration: 3
+  - timer: {fileID: 11400000, guid: d9aa2fe13531b5c4cb3f04e04a1b2970, type: 2}
+    timerName: Synchro1
     maxDuration: 2
-  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
-    timerName: Candle
-    maxDuration: 1
   outputSignals:
   - outputPrefab: {fileID: 3088903001619148820, guid: 68938b39410fb1a47823047307483470, type: 3}
     outputType: 1
