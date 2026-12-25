@@ -169,9 +169,10 @@ MonoBehaviour:
   AnimationDuration: 0.3
   lastPage: {fileID: 915116629625322356}
   firstPage: {fileID: 6104669255601864075}
-  pages: []
-  pageCount: 0
-  currentPageIndex: 0
+  display: {fileID: 0}
+  bookCamera: {fileID: 0}
+  previous: {fileID: 0}
+  next: {fileID: 0}
 --- !u!1 &915116629625322356
 GameObject:
   m_ObjectHideFlags: 0

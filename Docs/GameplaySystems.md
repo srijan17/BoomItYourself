@@ -4,7 +4,7 @@
 
 Assets/Resources/WorkbenchHUD.prefab includes the non-interactive edge trim and two bottom tabs. WorkbenchReferences (Assets/Scripts/Book/WorkbenchReferences.cs) opens one view per click. Close or Escape returns to the table. SimpleStartMenu blocks wiring and camera controls and hides the toolbar while reading. Simulation time continues. A result takes priority and dismisses the reference view.
 
-- Field Book uses Assets/Prefabs/Book/Book.prefab, BookAnimator and PageAnimate on a runtime copy. The left page contains the lesson and the right page uses existing illustrated materials. The three spreads cover the objective, wiring and music box. The book remembers its page during this session.
+- FieldBookStage in lightingImprove holds the illustrated pages, camera, display and navigation. BookAnimator reads PageAnimate children in hierarchy order and remembers the current page when closed. See [editing the book](UIHierarchy.md#fieldbookstage).
 - Map mounts the loader's MapDrawer in the expanded HUD at runtime. It displays the current layout, route times, stairs, corridors and target icons. The old world-space paper is hidden. The map describes the configured routes and does not track live hero position.
 
 ## Current player flow in lightingImprove

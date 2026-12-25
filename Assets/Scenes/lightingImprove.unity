@@ -8186,10 +8186,6 @@ PrefabInstance:
       propertyPath: book
       value: 
       objectReference: {fileID: 1106405542}
-    - target: {fileID: 5197258264373688945, guid: 6d28eaafb99e18b47ba92471458d2a6d, type: 3}
-      propertyPath: bookCamera
-      value: 
-      objectReference: {fileID: 1106405541}
     - target: {fileID: 7859886277899600989, guid: 6d28eaafb99e18b47ba92471458d2a6d, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
@@ -9637,11 +9633,6 @@ PrefabInstance:
       addedObject: {fileID: 904708432}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0aaf6eba86d4dbc4fab0b2620a3259cd, type: 3}
---- !u!20 &1106405541 stripped
-Camera:
-  m_CorrespondingSourceObject: {fileID: 6739140112341022774, guid: 0aaf6eba86d4dbc4fab0b2620a3259cd, type: 3}
-  m_PrefabInstance: {fileID: 1106405540}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1106405542 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5452359682920230735, guid: 0aaf6eba86d4dbc4fab0b2620a3259cd, type: 3}

@@ -1,84 +1,76 @@
-using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
 public class BookAnimator : MonoBehaviour
 {
+    public float AnimationDuration = 0.3f;
+    [SerializeField] private GameObject firstPage, lastPage;
+    [SerializeField] private GameObject display;
+    [SerializeField] private Camera bookCamera;
+    [SerializeField] private Button previous, next;
 
-    public float AnimationDuration = 0.3f; // Duration of the page flip animation
-    public GameObject lastPage; // Reference to the last page of the book
-    public GameObject firstPage; // Reference to the first page of the book
-    public List<PageAnimate> pages; // List of PageAnimate components for each page
+    private PageAnimate[] pages;
+    private int index;
+    private bool turning;
 
-    public float pageCount ; // Number of pages in the book
-    [SerializeField] private int currentPageIndex; // Index of the current page being displayed
     private void Awake()
     {
-        // Get all PageAnimate components in the children of this GameObject
-        pages = new List<PageAnimate>(GetComponentsInChildren<PageAnimate>());
-        pageCount = pages.Count;
-        currentPageIndex = 0; // Start with the first page
-        //Hide all pages except the first one
-        for (int i = 1; i < pages.Count; i++)
+        // Include hidden pages so the editor preview never changes the reading order.
+        pages = GetComponentsInChildren<PageAnimate>(true);
+        for (int i = 0; i < pages.Length; i++)
         {
             pages[i].SetSpeed(AnimationDuration);
-            pages[i].gameObject.SetActive(false);
+            pages[i].gameObject.SetActive(i == 0);
         }
+
+        if (previous) previous.onClick.AddListener(PreviousPage);
+        if (next) next.onClick.AddListener(NextPage);
+        if (firstPage) firstPage.SetActive(true);
+        RefreshControls();
     }
 
-    public void NextPage(){
-        
-        if (currentPageIndex < pages.Count - 1)
-        {
-            //Activate the next page and animate the current page flip
-            pages[currentPageIndex + 1].gameObject.SetActive(true);
-            pages[currentPageIndex].AnimatePageFlip();
-            currentPageIndex++;
-        }
-        if(currentPageIndex == pages.Count - 1)
-        {
-            // If we are at the last page, deactivate the first page
-            lastPage.SetActive(true);
-            firstPage.SetActive(true);
-        }
-        else{
-            lastPage.SetActive(false);
-            StartCoroutine(ActivatePageAfterDelay(firstPage, AnimationDuration));
-
-        }
-    }
-
-    public void PreviousPage(){
-
-        if (currentPageIndex > 0)
-        {
-            //Activate the previous page and animate the current page flip back
-            currentPageIndex--;
-            pages[currentPageIndex].gameObject.SetActive(true);
-            pages[currentPageIndex].AnimatePageFlipBack();
-            StartCoroutine(DeactivatePageAfterDelay(pages[currentPageIndex + 1].gameObject, AnimationDuration));
-
-        }
-
-        if(currentPageIndex == 0)
-        {
-            // If we are at the first page, deactivate the last page
-            firstPage.SetActive(false);
-        }
-        else{
-            firstPage.SetActive(true);
-        }
-       
-        // Remove this block as it is redundant and causes errors
-    }
-
-    private IEnumerator DeactivatePageAfterDelay(GameObject page, float delay)
+    public void SetVisible(bool visible)
     {
-        yield return new WaitForSeconds(delay);
-        page.SetActive(false);
+        display.SetActive(visible);
+        bookCamera.enabled = visible;
     }
-    private IEnumerator ActivatePageAfterDelay(GameObject page, float delay)
+
+    public void NextPage()
     {
-        yield return new WaitForSeconds(delay);
-        page.SetActive(true);
+        if (!turning && index + 1 < pages.Length)
+            StartCoroutine(Turn(index + 1));
+    }
+
+    public void PreviousPage()
+    {
+        if (!turning && index > 0)
+            StartCoroutine(Turn(index - 1));
+    }
+
+    private IEnumerator Turn(int destination)
+    {
+        turning = true;
+        RefreshControls();
+        var from = pages[index];
+        var to = pages[destination];
+        to.gameObject.SetActive(true);
+        if (destination > index)
+            from.AnimatePageFlip();
+        else
+            to.AnimatePageFlipBack();
+
+        yield return new WaitForSeconds(AnimationDuration);
+        from.gameObject.SetActive(false);
+        index = destination;
+        turning = false;
+        RefreshControls();
+    }
+
+    private void RefreshControls()
+    {
+        if (previous) previous.interactable = !turning && index > 0;
+        if (next) next.interactable = !turning && index + 1 < pages.Length;
+        if (lastPage) lastPage.SetActive(index == pages.Length - 1);
     }
 }

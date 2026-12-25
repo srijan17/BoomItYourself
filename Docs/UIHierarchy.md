@@ -14,12 +14,11 @@ Source [WorkbenchHUD.prefab](../Assets/Resources/WorkbenchHUD.prefab). The insta
 | Game frame / Reference tabs | Book tab, Map tab, Department banner, Lantern and Pinned brief | On |
 | Game frame / Level picker / Orders | Shade, parchment, heading, LEVEL 01–04 and CLOSE. These were all created by script. | Level picker off |
 | Game frame / Reference desk | Reference backdrop and closeButton | Off |
-| Game frame / Reference desk / Book | Physical book display, ribbon, divider, page controls and Lesson 01–03. Each lesson has editable Chapter and Lesson text. | Book and Lesson 01 on under hidden parent |
 | Game frame / Reference desk / Dungeon plan | Map frame, survey number, title, paper, legend, stamp and Route mount | Off |
 | Game frame / Reference desk / Dungeon plan / Route mount / MapDrawer | Existing drawing canvas, now mounted in the scene. Its old backing and sample skull remain under the inactive mapROot. | Under hidden map |
 | Game frame / Result / Report | Order, headline, message, seal, Approved, Rejected, retry and next | Result off, success layout selected |
 
-To preview the map, enable **Reference desk** and **Dungeon plan**, then disable **Book**. Place custom map decoration alongside **Route mount**. MapDrawer clears its children when it redraws. To preview a different lesson, enable only that lesson group. For more work orders, duplicate a choice in Orders, edit its label, lay it out and append its Button to **Workbench Hud → Choices** in loader order. The serialized array determines the selection index.
+To preview the map, enable **Reference desk** and **Dungeon plan**. Place custom map decoration alongside **Route mount**. MapDrawer clears its children when it redraws. For more work orders, duplicate a choice in Orders, edit its label, lay it out and append its Button to **Workbench Hud → Choices** in loader order. The serialized array determines the selection index.
 
 ## CRT orientation
 
@@ -31,7 +30,9 @@ Source [Orientation.prefab](../Assets/Prefabs/Orientation.prefab). Find **Player
 
 ## FieldBookStage
 
-Source [FieldBookStage.prefab](../Assets/Prefabs/Book/FieldBookStage.prefab). The scene root holds the nested Book model, page material overrides and Field book camera. The stage sits at Y = −1000 to isolate it from the gameplay cameras. Select it and press F in Scene view to inspect the model. The disabled camera renders to **Assets/Prefabs/Book/FieldBook.renderTexture** when the book opens. Enable the camera briefly for a live preview. The model, camera and render texture used to be created on the first book click.
+[FieldBookStage.prefab](../Assets/Prefabs/Book/FieldBookStage.prefab) owns the book in lightingImprove. Under **FieldBookStage / Book / Pages**, duplicate a page with PageAnimate, change the illustrated material on its child and drag the page into reading order. Hidden pages count too. The first and last backing sheets have no PageAnimate. BookAnimator on Pages shows the camera, display and previous/next bindings. No separate list or lesson text is required.
+
+**FieldBookStage / Book display / Frame** contains the render texture, ribbon, bindings and arrow buttons. Book display starts hidden and Field book camera starts disabled. Enable both to preview, then restore both. The model remains at Y = -1000. The workbench keeps the tab, shared backdrop and Close button. Play Mode changes visibility and animates the existing pages.
 
 ## Other controls and runtime boundaries
 
