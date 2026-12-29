@@ -11,7 +11,7 @@ public class DoorOpenBarrier: MonoBehaviour
 
     private Coroutine routine;
 
-    private void Start()
+    private void InitializeRenderer()
     {
          rend = GetComponent<Renderer>();
          InitialValue = rend.material.GetFloat("_Open");
@@ -20,6 +20,8 @@ public class DoorOpenBarrier: MonoBehaviour
 
     public void Toggle(bool open)
     {
+        // DoorTarget can toggle the barrier from Awake, before Start runs.
+        if (!rend) InitializeRenderer();
         IsOpen = open;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(Rotate());

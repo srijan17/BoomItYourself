@@ -176,3 +176,7 @@ M1-01 is implemented and verified in Play Mode. Remaining items are proposals aw
 [Decisions](Decisions.md) tracks scene approval, unresolved endings, timing and control rules. M1-10 through M1-12 describe verified configuration mismatches. Their fixes depend on design approval. Wire and position preservation on Retry needs the moved-device check before scoping a fix. The final loader reload is observed behavior with no approved ending.
 
 **Optional technical improvements** include an asset consistency check, a recorded known solution and automated regression coverage. None is required to reproduce the bugs or authorized as part of M1.
+
+## UI2 scene usability - authorized 29 December 2026
+
+Owner requested UI2 artwork, editor-authored CRT hierarchy, compact controls and hover pointers. Subsequent owner feedback stopped visual iteration and prioritized functionality. Scene placement, shared button states and the pointer controller are implemented; visual approval remains outstanding. See [change record](UI2Changes.md). Puzzle rules, timings and build settings were outside scope.

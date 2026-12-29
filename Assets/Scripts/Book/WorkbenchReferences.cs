@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class WorkbenchReferences : MonoBehaviour
@@ -10,27 +9,37 @@ public class WorkbenchReferences : MonoBehaviour
     public Sprite startFlag, exitFlag, bombFlag;
     [SerializeField] private BookAnimator book;
 
+    public RectTransform dock;
+    public GameObject logs;
+    public Button logsButton;
     private System.Action<bool> setReading;
 
     public void Initialize(MapDrawer drawer, System.Action<bool> onReading)
     {
         setReading = onReading;
         drawer.SetSurveyFlags(startFlag, exitFlag, bombFlag);
-        bookButton.onClick.AddListener(() => Open(true));
-        mapButton.onClick.AddListener(() => Open(false));
+        logsButton.onClick.AddListener(() => SelectTab(true));
+        mapButton.onClick.AddListener(() => SelectTab(false));
+        bookButton.onClick.AddListener(OpenBook);
         closeButton.onClick.AddListener(Close);
-
+        SelectTab(false);
+        mapView.SetActive(false);
         panel.SetActive(false);
     }
 
-    private void Open(bool showBook)
+    private void SelectTab(bool showLogs)
     {
-        if (panel.activeSelf)
-            return;
+        logs.SetActive(showLogs);
+        dock.parent.gameObject.SetActive(!showLogs);
+        mapButton.interactable = showLogs;
+        logsButton.interactable = !showLogs;
+    }
 
+    private void OpenBook()
+    {
+        if (panel.activeSelf) return;
         setReading(true);
-        book.SetVisible(showBook);
-        mapView.SetActive(!showBook);
+        book.SetVisible(true);
         panel.SetActive(true);
     }
 
@@ -42,11 +51,5 @@ public class WorkbenchReferences : MonoBehaviour
         panel.SetActive(false);
         book.SetVisible(false);
         setReading(false);
-    }
-
-    private void Update()
-    {
-        if (panel.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            Close();
     }
 }

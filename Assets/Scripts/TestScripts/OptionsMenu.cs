@@ -19,7 +19,7 @@ public sealed class OptionsMenu : MonoBehaviour
 
     private void OnEnable() => RefreshLabel();
 
-    private void Update()
+    private void LateUpdate()
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             Close();

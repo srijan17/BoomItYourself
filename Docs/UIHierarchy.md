@@ -39,3 +39,21 @@ Source [Orientation.prefab](../Assets/Prefabs/Orientation.prefab). Find **Player
 The five existing F8 controls now start hidden and are assigned under **Systems → Simple Start Menu → Developer Controls**. Start, Reset and LoadLevel are under PlayerLair / WorkBench / Canvas / Panel. Laugh and LookAround are under the CRT Canvas / Panel. These are separate from the player controls.
 
 Opening and its OptionsMenu instance were already authored in the scene. They are unchanged. Runtime code still handles button actions, visibility, current order, outcome text, the presenter sprite, page animation, selected-level highlighting and level-dependent map graphics. The dungeon, hero, devices, player wires and effects still follow gameplay. No static HUD, picker, training page or book stage is created in Play Mode.
+
+## UI2 scene controls - 29 December 2026
+
+The current lightingImprove layout is scene-owned. Edit **PlayerLair / WorkBench / TV / CRT controls** for the transport strip, Screen bezel and Reference monitor. **Transport** contains Run, Reset, the clock, Menu and Field Notes. **Reference monitor** contains Map, Logs, Side case, Live route / Survey mount / MapDrawer, and the offline log placeholder. Both monitor frames are authored at 310 units high. Retired decoration is collapsed beneath an inactive group.
+
+**TV / Workbench UI** owns the overlay canvas, pause menu, level picker, result report, options and reference-book backdrop. These groups retain their hidden initial states. The HUD instance was unpacked into scene objects to permit this placement; its existing property values and references were retained, but this scene instance no longer inherits future WorkbenchHUD prefab updates. The resource prefab itself was not changed in this pass. Legacy inactive decoration remains available under Game frame.
+
+The sprite sheet is copied without pixel edits from conceptArt/UI2/UIElements.png to **Assets/UI/UIElements.png**, with named sprite slices and button state references. Menu and Field Notes use the same sprite states as the transport buttons. The border appearance remains unfinished: owner feedback rejected the visual pass, and work stopped on aesthetics to prioritize functionality. Do not treat the current styling as approved.
+
+WorkbenchHud no longer reparents or sizes the station at startup. WorkbenchReferences no longer reparents the map canvas. Only existing visibility, labels, interactions and level-dependent map graphics update during play; static controls are scene-authored. The field-book stage remains its existing prefab instance.
+
+WorkbenchPointer on Workbench UI uses a scene-assigned hand texture and TableCam. It checks the foremost EventSystem hit for active, interactable Selectables and otherwise checks workbench physics for wire nodes, movable devices and wire click targets. It restores the default pointer when disabled or focus is lost. Physical mouse cursor appearance and all device collider cases still need manual verification.
+
+See [the change record](UI2Changes.md) for edits and checks.
+
+## Unified housing
+
+The latest framing supersedes the separate monitor surrounds above. Under **TV / CRT controls**, Screen bezel uses **Assets/UI/StationFrame.asset**, a hollow nine-sliced sprite sourced from UIElements. Shared control rail, Display divider and Lower chassis join the CRT footage and Reference monitor into one housing. Side case is inactive. Both display apertures are 279 units high; the outer frame sits beyond the footage edges. Edit these scene objects directly; there is no runtime frame construction. See [preview](UnifiedStation.png).

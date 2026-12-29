@@ -4,6 +4,12 @@ using UnityEngine.UI;
 
 public class WorkbenchHud : MonoBehaviour
 {
+    public GameObject pause;
+    public OptionsMenu options;
+    public Button menu, resume, settings, quit;
+    public TMP_Text clock;
+    public CanvasGroup station;
+
     public GameObject toolbar;
     public TMP_Text level;
     public TMP_Text workOrder;

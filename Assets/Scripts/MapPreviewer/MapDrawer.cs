@@ -201,7 +201,7 @@ public class MapDrawer : MonoBehaviour
     private void DrawTime(Vector2 start, Vector2 end, float seconds)
     {
         string value = seconds.ToString("0.##");
-        var size = new Vector2(.48f * value.Length + .44f, .81f);
+        var size = new Vector2(.62f * value.Length + .42f, 1.15f);
         var point = Place((start + end) * .5f, size, end - start);
         var badge = Stamp("Route Time", point, size, null);
         badge.color = ink;
@@ -209,7 +209,7 @@ public class MapDrawer : MonoBehaviour
         label.transform.SetParent(badge.transform, false);
         label.rectTransform.sizeDelta = size;
         label.font = TMP_Settings.defaultFontAsset;
-        label.fontSize = .64f;
+        label.fontSize = .95f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.color = paper;

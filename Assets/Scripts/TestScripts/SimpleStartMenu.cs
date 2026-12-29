@@ -10,6 +10,7 @@ public class SimpleStartMenu : MonoBehaviour
     public GameObject Panel;
 
     [SerializeField] private WorkbenchHud hud;
+    [SerializeField] private Transform screen;
     private WorkbenchReferences references;
     private LevelLoader loader;
     private BeginTimer begin;
@@ -37,6 +38,10 @@ public class SimpleStartMenu : MonoBehaviour
             SetWorkbenchBlocked(reading);
             training?.SetReading(reading);
         });
+        hud.menu.onClick.AddListener(TogglePause);
+        hud.resume.onClick.AddListener(TogglePause);
+        hud.settings.onClick.AddListener(hud.options.Open);
+        hud.quit.onClick.AddListener(hud.options.Quit);
         hud.BindLevelPicker(loader.levels.Count, OpenPicker, ClosePicker, SelectLevel);
         hud.run.onClick.AddListener(Run);
         hud.reset.onClick.AddListener(Retry);
@@ -74,14 +79,42 @@ public class SimpleStartMenu : MonoBehaviour
         Advance();
     }
 
+    private float previousSpeed;
+    private bool paused;
+
+    private void TogglePause()
+    {
+        if (showingResult || loader.currentLevelIndex < 0) return;
+        if (!paused) previousSpeed = Time.timeScale;
+        paused = !paused;
+        Time.timeScale = paused ? 0 : previousSpeed;
+        hud.pause.SetActive(paused);
+        SetWorkbenchBlocked(paused);
+        training?.SetReading(paused);
+    }
+
+    private void OnDisable()
+    {
+        if (paused) Time.timeScale = previousSpeed;
+    }
+
     private void Update()
     {
-        if (hud.PickingLevel)
+        hud.clock.SetText("{0:2} s", loader.simulationManager.simulationElapsedTime);
+        if (hud.options.gameObject.activeSelf) return;
+        bool escape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        if (references.panel.activeSelf)
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                ClosePicker();
+            if (escape) references.Close();
             return;
         }
+        if (hud.PickingLevel)
+        {
+            if (escape) ClosePicker();
+            return;
+        }
+        if (escape) TogglePause();
+        if (paused) return;
 
         if ((Application.isEditor || Debug.isDebugBuild) && loader.currentLevelIndex >= 0 &&
             !showingResult && !references.panel.activeSelf &&
@@ -116,21 +149,20 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void OpenPicker()
     {
-        SetWorkbenchBlocked(true);
-        training?.SetReading(true);
+        hud.pause.SetActive(false);
         hud.SetPickerVisible(true, loader.currentLevelIndex);
     }
 
     private void ClosePicker()
     {
         hud.SetPickerVisible(false, loader.currentLevelIndex);
-        SetWorkbenchBlocked(false);
-        training?.SetReading(false);
+        hud.pause.SetActive(paused);
     }
 
     private void SelectLevel(int index)
     {
         ClosePicker();
+        if (paused) TogglePause();
         if (index != loader.currentLevelIndex)
             LoadOrder(index);
     }
@@ -227,6 +259,7 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void SetWorkbenchBlocked(bool blocked)
     {
+        hud.station.interactable = hud.station.blocksRaycasts = !blocked;
         hud.toolbar.SetActive(!blocked);
         references.tabs.SetActive(!blocked);
         if (!blocked)

@@ -44,8 +44,8 @@ public class RouteManager : MonoBehaviour
         MapAllRoutesWithTimings(); // Map all possible routes with timings from the starting junction
         // RenderRoutes();
         Debug.Log("Total Routes Found: " + allJunctionConnections.Count);
-        RenderRoutesWithRouteParents(); // Render the mapped routes with their corresponding line objects and durations
-        DisplayRouteDurations(); // Display the durations of the rendered routes
+        if (MappingRouteRoot && lineRendererPrefab) RenderRoutesWithRouteParents(); // Render the mapped routes with their corresponding line objects and durations
+        if (routeDurationsText) DisplayRouteDurations();
     }
 
     public JunctionConnection GetNextJunction( Junction currentJunction){
@@ -108,7 +108,7 @@ public class RouteManager : MonoBehaviour
     }
     private void FindAllRoutesWithTimings(Junction currentJunction, List<Route> currentRoute)
     {
-        //currentRoute.Add(currentJunction); // Add the current junction to the current route
+        if (!currentJunction) return; // Unassigned preview branches have no route. // Add the current junction to the current route
         List<JunctionConnection> nextJunctions = currentJunction.GetNextJunctions(); // Get the list of next junctions from the current junction
 
         if (nextJunctions.Count == 0)
