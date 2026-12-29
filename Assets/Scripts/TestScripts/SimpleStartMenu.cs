@@ -22,6 +22,16 @@ public class SimpleStartMenu : MonoBehaviour
     private Coroutine pendingWin;
     private FirstAssignmentTraining training;
     private bool movingCamera;
+    private bool workbenchBlocked;
+    [SerializeField] private RoomSession room;
+
+    public bool RoomPaused => paused;
+    public bool CanLeaveTable => loader && loader.currentLevelIndex >= 0 &&
+        !loader.simulationManager.isSimulationRunning && !workbenchBlocked &&
+        !transitioning && !hud.PickingLevel && !hud.options.gameObject.activeSelf &&
+        (training == null || training.IsComplete);
+
+    public void RefreshRoomInput() => ApplyWorkbenchInput();
     [SerializeField] private Button[] developerControls;
 
     private void Start()
@@ -103,6 +113,7 @@ public class SimpleStartMenu : MonoBehaviour
         hud.clock.SetText("{0:2} s", loader.simulationManager.simulationElapsedTime);
         if (hud.options.gameObject.activeSelf) return;
         bool escape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        if (escape && room != null && room.CloseInspection()) return;
         if (references.panel.activeSelf)
         {
             if (escape) references.Close();
@@ -114,7 +125,7 @@ public class SimpleStartMenu : MonoBehaviour
             return;
         }
         if (escape) TogglePause();
-        if (paused) return;
+        if (paused || (room != null && room.IsAway)) return;
 
         if ((Application.isEditor || Debug.isDebugBuild) && loader.currentLevelIndex >= 0 &&
             !showingResult && !references.panel.activeSelf &&
@@ -149,6 +160,7 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void OpenPicker()
     {
+        if (room != null && room.IsAway) return;
         hud.pause.SetActive(false);
         hud.SetPickerVisible(true, loader.currentLevelIndex);
     }
@@ -259,21 +271,22 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void SetWorkbenchBlocked(bool blocked)
     {
-        hud.station.interactable = hud.station.blocksRaycasts = !blocked;
-        hud.toolbar.SetActive(!blocked);
-        references.tabs.SetActive(!blocked);
-        if (!blocked)
-        {
-            wiring.enabled = true;
-            if (movingCamera)
-                cameraMover.enabled = true;
-            return;
-        }
+        if (blocked && !workbenchBlocked)
+            movingCamera = cameraMover != null && cameraMover.enabled;
+        workbenchBlocked = blocked;
+        ApplyWorkbenchInput();
+    }
 
-        wiring.enabled = false;
-        movingCamera = cameraMover != null && cameraMover.enabled;
-        if (movingCamera)
-            cameraMover.enabled = false;
+    private void ApplyWorkbenchInput()
+    {
+        bool seated = room == null || !room.IsAway;
+        bool available = seated && !workbenchBlocked;
+        hud.station.interactable = hud.station.blocksRaycasts = available;
+        hud.toolbar.SetActive(available);
+        references.tabs.SetActive(available);
+        wiring.enabled = available;
+        if (cameraMover)
+            cameraMover.enabled = available && (cameraMover.enabled || movingCamera || room != null);
     }
 
     public void HideMenu()

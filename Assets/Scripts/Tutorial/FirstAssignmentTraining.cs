@@ -17,6 +17,7 @@ public sealed class FirstAssignmentTraining : MonoBehaviour
     private bool moved;
     private bool finished;
     private bool readyAtRun;
+    public bool IsComplete => finished;
 
     public void Initialize(AssistantController manager, LevelLoader levels, WireManager wires,
         BeginTimer plunger, WorkbenchHud view, Action enter)

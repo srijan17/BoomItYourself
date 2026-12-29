@@ -77,6 +77,11 @@ public class CameraMover : MonoBehaviour
         );
     }
 
+    public void HoldCurrentView()
+    {
+        targetT = currentT;
+    }
+
     // The menu suspends scrolling for the shot. Update resumes the player's view afterwards.
     public void FrameVictory(Vector3 impact)
     {
