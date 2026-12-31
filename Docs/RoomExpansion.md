@@ -1,6 +1,6 @@
 # Room expansion work plan
 
-The first playable room blockout is implemented in lightingImprove. [Implementation record](#implementation-record) documents the controls, scene paths and verification.
+The playable room blockout and the first room discovery are implemented in lightingImprove. See the [implementation record](#implementation-record).
 
 ## Direction
 
@@ -200,7 +200,7 @@ The Room action map lives in PlayerInput.inputactions and Unity regenerated the 
 
 Implementation baseline was revision `8813b6f` on Unity `6000.5.6f1`, with lightingImprove active and clean in Edit Mode. The room plan was the only untracked file. The baseline reached work order 0 after skipping orientation through its method. The Console already contained null AudioClip warnings.
 
-R1 through R4 are implemented as a gray box. The archive can be inspected repeatedly. Persistent discovery, item and dungeon effects belong to the later content phase once an example is chosen.
+R1 through R4 are implemented as a gray box. The archive can be inspected repeatedly.
 
 ### Verification
 
@@ -209,3 +209,13 @@ R1 through R4 are implemented as a gray box. The archive can be inspected repeat
 - Twenty scripted round trips preserved the same two complete wire objects, moved candle position, seated camera pose, work order, clock, event count and live output target. This check used direct transition completion for repeatability. The chair view was also inspected in Game view during a regular transition.
 - After returning, EventSystem pointer-click dispatch on Run produced one StartSimulation, one Explode and one HeroDied. Next Level and its story acknowledgement advanced to index 1 with two live outputs. A direct Run callback soon after progression hit a destroyed candle listener before the old wire had cleaned up. After the board settled, a fresh unwired attempt on index 0 produced one StartSimulation and one HeroEscaped. Retry returned to idle with empty history and one live output.
 - Physical keyboard and mouse navigation, pause during travel, full path visibility and alternate aspect ratios still need a hands-on pass. The Editor checks used callbacks, scripted input and frame stepping. Play Mode was stopped after verification. No automated test cases were added or run.
+
+### First discovery and follow-up verification
+
+The archive cabinet now contains a **Dungeon Survey Memo** explaining how to read travel times in the map. Inspect it, then return to the chair and sit down. The workbench displays **Survey memo filed · Check travel times in Map** when the board is idle. The note is informational and can be reread during subsequent visits.
+
+Edit the memo, its stable ID and its workbench message on **PlayerLair / Room Expansion / Viewpoints / Archive cabinet**. **Room controls / Discovery notice** starts hidden and owns the presentation. RoomSession records the discovery once and reports duplicate IDs at startup. The discovery lives for the current gameplay scene session, including across resets and work-order changes. It clears when the scene is reloaded.
+
+Reproduced the original empty cabinet, compiled the updated scripts, and reopened the saved scene. Scripted Play Mode checks visited the archive twice, recorded one discovery, and showed the notice only on returning to an eligible workbench. The same work order, output target and event history survived the room visit. Inspected the seated notice in Game view. Pointer-click dispatch on Run recorded one start and blocked departure while running. Reset cleared the history, and a scripted work-order change retained the discovery and produced two live output targets after deferred cleanup. The final Console error query returned zero entries. Play Mode is off.
+
+This completes the informational discovery step. Future room content can build on the same authored fields. Item use, disk saves and effects on dungeon mechanisms require their own design choices.

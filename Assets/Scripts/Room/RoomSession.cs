@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,11 @@ public sealed class RoomSession : MonoBehaviour
     [SerializeField] private Button leave, forward, back, left, right, interact;
     [SerializeField] private GameObject navigation, inspection;
     [SerializeField] private TMP_Text location, interactionLabel, inspectionText;
+    [SerializeField] private TMP_Text discoveryNotice;
+    [SerializeField] private GameObject discoveryNoticePanel;
+    [SerializeField] private Transform viewpoints;
 
+    private readonly HashSet<string> discoveries = new(System.StringComparer.Ordinal);
     private PlayerInputActions input;
     private RoomViewpoint current;
     private Pose seatedPose, travelStart, travelEnd;
@@ -20,6 +25,17 @@ public sealed class RoomSession : MonoBehaviour
 
     public bool IsAway => current != null;
     private bool CanNavigate => IsAway && !travelling && !workbench.RoomPaused && !inspection.activeSelf;
+
+    private void Awake()
+    {
+        if (!viewpoints) return;
+        var ids = new HashSet<string>(System.StringComparer.Ordinal);
+        foreach (var point in viewpoints.GetComponentsInChildren<RoomViewpoint>(true))
+        {
+            if (!string.IsNullOrWhiteSpace(point.DiscoveryId) && !ids.Add(point.DiscoveryId))
+                Debug.LogError($"Duplicate room discovery ID '{point.DiscoveryId}'.", point);
+        }
+    }
 
     private void OnEnable()
     {
@@ -37,6 +53,8 @@ public sealed class RoomSession : MonoBehaviour
     {
         bool canLeave = !IsAway && workbench.CanLeaveTable;
         leave.gameObject.SetActive(canLeave);
+        if (discoveryNoticePanel)
+            discoveryNoticePanel.SetActive(canLeave && discoveries.Count > 0);
         if (canLeave && input.Room.Leave.WasPressedThisFrame())
             LeaveTable();
 
@@ -82,6 +100,9 @@ public sealed class RoomSession : MonoBehaviour
         else if (!string.IsNullOrEmpty(current.inspection))
         {
             inspectionText.text = current.inspection;
+            if (!string.IsNullOrWhiteSpace(current.DiscoveryId) && discoveries.Add(current.DiscoveryId) &&
+                discoveryNotice)
+                discoveryNotice.text = current.TableNote;
             navigation.SetActive(false);
             inspection.SetActive(true);
         }
@@ -110,6 +131,7 @@ public sealed class RoomSession : MonoBehaviour
         travelling = true;
         navigation.SetActive(false);
         leave.gameObject.SetActive(false);
+        if (discoveryNoticePanel) discoveryNoticePanel.SetActive(false);
     }
 
     private void AdvanceTravel(float delta)
