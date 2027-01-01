@@ -21,6 +21,10 @@ public class LevelLoader : MonoBehaviour
     [SerializeField] public List<Transform> TimerNodeSpawnPoints;
     [SerializeField] public List<Transform> EndTimerNodeSpawnPoints;
     [SerializeField] public List<Transform> BeginTimerNodeSpawnPoints;
+    [SerializeField] private Transform machineRunSourceSpawnPoint;
+    [UnityEngine.Serialization.FormerlySerializedAs("machineOutputSpawnPoints")]
+    [SerializeField] private List<Transform> machineTimerSpawnPoints = new List<Transform>();
+    private GameObject machineRunSourceInstance;
 
     //parent for timer loading
     // level data needs all timer nodes
@@ -34,9 +38,30 @@ public class LevelLoader : MonoBehaviour
 
     //Temp Map Loader 
     public MapDrawer mapDrawer; // Reference to the MapDrawer for previewing the map
-    
+
+    public bool CurrentLevelIsMachine => currLevelData != null && currLevelData.machinePrefab != null;
+
+    public MachineRoot CurrentMachine =>
+        levelParent == null ? null : levelParent.GetComponentInChildren<MachineRoot>();
+
     public void ResetAndLoadHero()
     {
+        MachineRoot machineRoot = CurrentMachine;
+        if (currLevelData != null && machineRoot != null)
+        {
+            // Keep the workbench circuit and moved timers intact; reset their state in place.
+            foreach (ITimerNode timer in timerRoot.GetComponentsInChildren<ITimerNode>(true))
+                timer.Reset();
+            foreach (EndTimer output in endTimerRoot.GetComponentsInChildren<EndTimer>(true))
+                output.Reset();
+            if (machineRunSourceInstance != null)
+            {
+                ITimerNode source = machineRunSourceInstance.GetComponent<ITimerNode>();
+                if (source != null) source.Reset();
+            }
+            machineRoot.ResetAttempt();
+            return;
+        }
         DungeonRoot dungeonRoot = levelParent.GetComponentInChildren<DungeonRoot>();
         if(currLevelData != null && dungeonRoot != null)
         {
@@ -48,8 +73,26 @@ public class LevelLoader : MonoBehaviour
         InstantiateOutput();
     }
 
+    // Stops pending timer work after a machine outcome while keeping wires and moved devices intact.
+    public void HaltActiveTimers()
+    {
+        if (timerRoot != null)
+        {
+            foreach (ITimerNode timer in timerRoot.GetComponentsInChildren<ITimerNode>(true))
+            {
+                if (timer == null) continue;
+                if (timer.timerState != TimerState.Idle)
+                    timer.Reset();
+            }
+        }
+        if (endTimerRoot != null)
+        {
+            foreach (EndTimer output in endTimerRoot.GetComponentsInChildren<EndTimer>(true))
+                if (output != null) output.Reset();
+        }
+    }
+
     public void InstantiateOutput(){
-         DungeonRoot dungeonRoot = levelParent.GetComponentInChildren<DungeonRoot>();
         //Clear existing end nodes
         EndTimer[] existingendTimerNodes = endTimerRoot.GetComponentsInChildren<EndTimer>();
 
@@ -62,35 +105,54 @@ public class LevelLoader : MonoBehaviour
                 Destroy(timerNode.gameObject);
             }
         }
-        if(currLevelData != null && dungeonRoot != null)
+        if(currLevelData != null)
         {
+            var outputSpawns = EndTimerNodeSpawnPoints;
             for(int i = 0; i < currLevelData.outputSignals.Count; i++)
             {
                 LevelOutputSignal endTimerNodeData = currLevelData.outputSignals[i];
-              
-                    Transform spawnPoint = EndTimerNodeSpawnPoints[i];
-                    GameObject endTimerInstance = Instantiate(endTimerNodeData.outputPrefab,  spawnPoint.position, Quaternion.identity);
-                    endTimerInstance.transform.SetParent(endTimerRoot.transform);
+                if(i >= outputSpawns.Count || outputSpawns[i] == null)
+                {
+                    Debug.LogError($"Missing EndTimer spawn point {i} for {currLevelData.name}.", this);
+                    continue;
+                }
+                if (endTimerNodeData == null || endTimerNodeData.outputPrefab == null)
+                {
+                    Debug.LogError($"Missing output prefab {i} for {currLevelData.name}.", this);
+                    continue;
+                }
+                Transform spawnPoint = outputSpawns[i];
+                GameObject endTimerInstance = Instantiate(endTimerNodeData.outputPrefab, spawnPoint.position, Quaternion.identity);
+                endTimerInstance.transform.SetParent(endTimerRoot.transform);
 
-                    EndTimer endTimerComponent = endTimerInstance.GetComponent<EndTimer>();
-                    HighLighter highLighterComponent = endTimerInstance.GetComponent<HighLighter>();
+                EndTimer endTimerComponent = endTimerInstance.GetComponent<EndTimer>();
+                HighLighter highLighterComponent = endTimerInstance.GetComponent<HighLighter>();
 
-                    //Find relevant target for the end timer node
-                    ITarget target = targets.Find(t => t.targetName == endTimerNodeData.targetName);
-                    if(target != null)
-                    {
-                        endTimerComponent.Target=target;
-                        if (highLighterComponent != null)
-                            highLighterComponent.highLightable = target.GetComponent<HighLightable>();
+                //Find relevant target for the end timer node
+                ITarget target = targets.Find(t => t.targetName == endTimerNodeData.targetName);
+                if(target == null)
+                {
+                    Debug.LogError($"No target named '{endTimerNodeData.targetName}' for {currLevelData.name} output {i}.", this);
+                    continue;
+                }
+                if (endTimerComponent != null)
+                {
+                    endTimerComponent.Target = target;
                     endTimerComponent.eventType = endTimerNodeData.outputType;
-                    }
+                }
+                if (highLighterComponent != null)
+                    highLighterComponent.highLightable = target.GetComponent<HighLightable>();
+                if (target is MachineTarget operation && endTimerInstance.TryGetComponent(out MachineTerminalView view))
+                {
+                    endTimerInstance.name = operation.feedbackText + " input";
+                    view.Bind(operation);
+                }
             }
         }
     }
 
     public void InstantiateTimerNodes(){
-                DungeonRoot dungeonRoot = levelParent.GetComponentInChildren<DungeonRoot>();
-                //Clear existing timer nodes
+        //Clear existing timer nodes
         ITimerNode[] existingTimerNodes = timerRoot.GetComponentsInChildren<ITimerNode>();
         if (existingTimerNodes != null)
         {
@@ -99,18 +161,23 @@ public class LevelLoader : MonoBehaviour
                 Destroy(timerNode.gameObject);
             }
         }
-        if(currLevelData != null && dungeonRoot != null)
+        if(currLevelData != null)
         {
+            var timerSpawns = CurrentLevelIsMachine && machineTimerSpawnPoints.Count > 0
+                ? machineTimerSpawnPoints : TimerNodeSpawnPoints;
             for(int i = 0; i < currLevelData.timerNodes.Count; i++)
             {
                 LevelTimerNode timerNodeData = currLevelData.timerNodes[i];
-                if(timerNodeData.timer != null && TimerNodeSpawnPoints.Count > i)
+                if(timerNodeData != null && timerNodeData.timer != null &&
+                   timerNodeData.timer.timerNode != null &&
+                   i < timerSpawns.Count && timerSpawns[i] != null)
                 {
-                    Transform spawnPoint = TimerNodeSpawnPoints[i];
+                    Transform spawnPoint = timerSpawns[i];
                     GameObject timerNodeInstance = Instantiate(timerNodeData.timer.timerNode, spawnPoint.position, Quaternion.identity);
                     timerNodeInstance.name = timerNodeData.timerName;
                     ITimerNode timerNodeComponent = timerNodeInstance.GetComponent<ITimerNode>();
-                    timerNodeComponent.UpdateMaxDuration(timerNodeData.maxDuration);
+                    if (timerNodeComponent != null)
+                        timerNodeComponent.UpdateMaxDuration(timerNodeData.maxDuration);
                     timerNodeInstance.transform.SetParent(timerRoot.transform);
                 }
             }
@@ -175,6 +242,7 @@ public class LevelLoader : MonoBehaviour
 
     public void ResetTargets(LevelData levelData, DungeonRoot dungeonRoot)
     {
+        if (dungeonRoot == null) return;
         ITarget[] targets = dungeonRoot.gameObject.GetComponentsInChildren<ITarget>();
         foreach (ITarget target in targets)
         {
@@ -199,7 +267,60 @@ public class LevelLoader : MonoBehaviour
             child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
+        if (machineRunSourceInstance != null)
+        {
+            machineRunSourceInstance.SetActive(false);
+            Destroy(machineRunSourceInstance);
+            machineRunSourceInstance = null;
+        }
         currLevelData = levelData;
+
+        if (levelData.machinePrefab != null)
+        {
+            // A machine order has no hero; remove the previous dungeon's runner before it can be found.
+            foreach (HeroRunner2 oldHero in heroParent.GetComponentsInChildren<HeroRunner2>(true))
+            {
+                oldHero.gameObject.SetActive(false);
+                Destroy(oldHero.gameObject);
+            }
+            GameObject machineInstance = Instantiate(levelData.machinePrefab, levelParent.transform);
+            machineInstance.name = levelData.levelName;
+            machineInstance.transform.localPosition = levelData.machineOffset;
+            machineInstance.transform.localRotation = Quaternion.identity;
+            MachineRoot machineRoot = machineInstance.GetComponentInChildren<MachineRoot>(true);
+            if (machineRoot == null)
+            {
+                Debug.LogError($"Machine level '{levelData.levelName}' prefab has no MachineRoot.", this);
+            }
+            else
+            {
+                if (levelData.recipeOverride != null)
+                    machineRoot.Configure(levelData.recipeOverride);
+                machineRoot.ResetAttempt();
+            }
+            InstantiateTimerNodes();
+            InstantiateOutput();
+            if (levelData.runSourcePrefab != null)
+            {
+                if (machineRunSourceSpawnPoint == null)
+                {
+                    Debug.LogError($"Missing RUN source spawn point for machine level '{levelData.levelName}'.", this);
+                }
+                else
+                {
+                    machineRunSourceInstance = Instantiate(levelData.runSourcePrefab,
+                        machineRunSourceSpawnPoint.position + levelData.runSourceOffset, machineRunSourceSpawnPoint.rotation,
+                        machineRunSourceSpawnPoint);
+                    machineRunSourceInstance.name = "RunSource";
+                    ITimerNode source = machineRunSourceInstance.GetComponent<ITimerNode>();
+                    if (source != null) source.Reset();
+                }
+            }
+            if (mapDrawer != null)
+                mapDrawer.ClearCanvas();
+            return;
+        }
+
         // Load the level prefab
         GameObject levelInstance = Instantiate(levelData.dungeonPrefab, levelParent.transform);
         levelInstance.name = levelData.levelName;

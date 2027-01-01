@@ -23,6 +23,8 @@ public class SimpleStartMenu : MonoBehaviour
     private FirstAssignmentTraining training;
     private bool movingCamera;
     [SerializeField] private Button[] developerControls;
+    [SerializeField] private MachineRecipeView recipeView;
+    private MachineRoot boundMachine;
 
     private void Start()
     {
@@ -127,8 +129,22 @@ public class SimpleStartMenu : MonoBehaviour
 
     private void Run()
     {
-        if (!showingResult && !loader.simulationManager.isSimulationRunning)
-            begin.StartTimer();
+        if (showingResult || loader.simulationManager.isSimulationRunning)
+            return;
+        MachineRoot machine = null;
+        if (loader.CurrentLevelIsMachine)
+        {
+            machine = loader.CurrentMachine;
+            if (machine == null || !machine.CanRun) return;
+            // Establish the attempt before StartSimulation releases the RUN source pulse.
+            machine.BeginAttempt();
+            hud.SetRunning();
+        }
+        begin.StartTimer();
+        // A machine failure can resolve synchronously inside the StartSimulation dispatch;
+        // StartSimulation sets the shared running flag after its listeners return.
+        if (machine != null && machine.HasResult && loader.simulationManager.isSimulationRunning)
+            loader.simulationManager.isSimulationRunning = false;
     }
 
     private void OnSimulationEvent(SimulationEvent evt)
@@ -210,8 +226,45 @@ public class SimpleStartMenu : MonoBehaviour
     {
         references.Close();
         HideMenu();
+        var machine = loader.CurrentMachine;
+        // BeginTimer still dispatches StartSimulation. Only the machine source should offer a port.
+        if (begin != null)
+            begin.gameObject.SetActive(machine == null || loader.currLevelData.runSourcePrefab == null);
+        BindMachine(machine);
+        if (recipeView != null)
+        {
+            if (machine != null) recipeView.Show(machine);
+            else recipeView.Hide();
+        }
         hud.ShowLevel(loader.currentLevelIndex + 1, loader.levels.Count);
         training?.LevelReady();
+    }
+
+    private void BindMachine(MachineRoot machine)
+    {
+        if (boundMachine == machine) return;
+        if (boundMachine != null) boundMachine.onResultShown.RemoveListener(OnMachineResult);
+        boundMachine = machine;
+        if (boundMachine != null) boundMachine.onResultShown.AddListener(OnMachineResult);
+    }
+
+    private void OnMachineResult()
+    {
+        if (boundMachine == null) return;
+        if (showingResult) return;
+        references.Close();
+        showingResult = true;
+        SetWorkbenchBlocked(true);
+        bool win = boundMachine.LastOutcome == MachineOutcome.Success;
+        loader.HaltActiveTimers();
+        hud.ShowMachineResult(boundMachine, win, loader.currentLevelIndex == loader.levels.Count - 1);
+        training?.ShowResult(win);
+    }
+
+    private void OnDestroy()
+    {
+        if (boundMachine != null)
+            boundMachine.onResultShown.RemoveListener(OnMachineResult);
     }
 
     public void ShowMenu(bool win)

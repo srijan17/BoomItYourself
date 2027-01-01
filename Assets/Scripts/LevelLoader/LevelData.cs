@@ -45,4 +45,16 @@ public class LevelData : ScriptableObject
     // Plumb the workshop ouput trigger to dungeon gate etc. cause effect change routes etc 
     [SerializeField]
     public List<LevelOutputSignal> outputSignals;
+
+    [Header("Machine world (empty = dungeon level)")]
+    [Tooltip("An authored MachineRoot prefab, interchangeable like a dungeon prefab.")]
+    public GameObject machinePrefab;
+    [Tooltip("Assign this to use a recipe on the prefab instance. Leave empty to use its own recipe.")]
+    public MachineRecipe recipeOverride;
+    [Tooltip("Local offset from the levelParent origin; keep the machine's native prefab coordinates.")]
+    public Vector3 machineOffset;
+    [Tooltip("Optional blue RUN source terminal instantiated on the workbench for machine levels.")]
+    public GameObject runSourcePrefab;
+    [Tooltip("Offset from the workbench RUN socket in world units.")]
+    public Vector3 runSourceOffset;
 }

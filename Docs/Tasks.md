@@ -1,5 +1,9 @@
 # Review queue
 
+## D05 · Coffee readability · approved
+
+Simplify coffee's reference display; make command terminals distinguishable and correlate their hover with machine parts and recipe rows. Show busy/wait/send states and preserve failure explanations. Acceptance: inspect idle/hover/run/result/reset states, verify all four terminal bindings and repeated operations, preserve the D04 reference solution and dungeon transition. Record actual editor checks separately from physical pointer/human readability testing.
+
 ## Confirmed behavior awaiting implementation approval
 
 The owner clarified these rules on 15 December 2026. See [acceptance scenarios](Testing.md) for proposed verification. None of the following changes was implemented in this documentation pass.
@@ -180,3 +184,9 @@ M1-01 is implemented and verified in Play Mode. Remaining items are proposals aw
 ## UI2 scene usability - authorized 29 December 2026
 
 Owner requested UI2 artwork, editor-authored CRT hierarchy, compact controls and hover pointers. Subsequent owner feedback stopped visual iteration and prioritized functionality. Scene placement, shared button states and the pointer controller are implemented; visual approval remains outstanding. See [change record](UI2Changes.md). Puzzle rules, timings and build settings were outside scope.
+
+## Coffee vertical slice · authorized 31 December 2026
+
+Implement D04: an interchangeable, editor-authored machine prefab, generic ordered/timed recipe asset, existing EndTimer operation terminals, and one complete coffee sample between dungeon orders. Acceptance: the six-step recipe runs through actual timer wires; wrong order, busy input and missing input give readable failures; Retry resets coffee; subsequent dungeon loads and the original first-dungeon success/loss continue working. Document authoring, actual verification and unverified pointer/build behavior. Preserve existing dungeon assets and build settings.
+
+**Status 31 December 2026:** implemented and verified in Play Mode for the coffee slice; see [machine.md §15](machine.md#15-delivered-coffee-slice--31-december-2026) for authoring steps, actual results and unverified physical-pointer/build/later-puzzle items. Marble and the broad scheduler roadmap remain proposals.

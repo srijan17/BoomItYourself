@@ -86,6 +86,8 @@ public class TesterTimer : ITimerNode
     public override void Reset()
     {
         StopAllCoroutines();
+        timerCoroutine = null;
+        resetCoroutine = null;
         timeElapsed = 0f;
         timerState = TimerState.Idle;
         onNew.Invoke();

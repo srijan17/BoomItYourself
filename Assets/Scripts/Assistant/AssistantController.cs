@@ -32,6 +32,7 @@ public class AssistantController : MonoBehaviour
     private RectTransform perch;
     private RectTransform screen;
     private Camera tableCamera;
+    private LevelLoader levels;
     private HeroRunner2 hero;
     private Vector2 velocity;
     private Vector2 lastPointer;
@@ -93,6 +94,7 @@ public class AssistantController : MonoBehaviour
             return;
 
         eyes = GetComponent<Image>();
+        levels = workbench.GetComponent<LevelLoader>();
         screen = (RectTransform)eyes.canvas.transform;
         tableCamera = eyes.canvas.worldCamera;
         // Laugh animates the image's anchored position. Move its parent independently.
@@ -214,6 +216,13 @@ public class AssistantController : MonoBehaviour
         float height = tracking ? 373f : 295f + 28f * Mathf.Sin(now * .85f);
         float bounce = reactionRemaining > 0 ? Mathf.Sin(Mathf.PI * reactionRemaining / reactionDuration) : 0;
         var target = new Vector2(Mathf.Clamp(targetX, -665f, 502f), height + 28f * bounce);
+        // The coffee labels occupy the usual wandering path. Keep reactions beside the machine.
+        if (levels != null && levels.CurrentLevelIsMachine)
+        {
+            target = new Vector2(screen.rect.width * .37f, 125f + 28f * bounce);
+            velocity = Vector2.zero;
+            perch.anchoredPosition = target;
+        }
         perch.anchoredPosition = Vector2.SmoothDamp(perch.anchoredPosition, target, ref velocity,
             tracking ? .32f : .52f, 800f, dt);
         perch.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(-velocity.x * .008f, -5f, 5f));

@@ -133,4 +133,34 @@ public class WorkbenchHud : MonoBehaviour
         nextLabel.text = last ? "PLAY AGAIN" : "NEXT LEVEL";
         overlay.SetActive(true);
     }
+
+    public void ShowMachineResult(MachineRoot machine, bool won, bool last)
+    {
+        toolbar.SetActive(false);
+        headline.text = won ? (last ? "Shift complete" : machine.resultTitle) : MachineFailureTitle(machine.LastOutcome);
+        message.text = won
+            ? machine.successMessage
+            : machine.LastDetail + "\n" + machine.failureMessage;
+        check.SetActive(won);
+        cross.SetActive(!won);
+        seal.color = won ? new Color32(27, 104, 85, 255) : new Color32(161, 54, 43, 255);
+        retry.gameObject.SetActive(!won);
+        next.gameObject.SetActive(won);
+        nextLabel.text = last ? "PLAY AGAIN" : "NEXT LEVEL";
+        overlay.SetActive(true);
+    }
+
+    private static string MachineFailureTitle(MachineOutcome outcome)
+    {
+        switch (outcome)
+        {
+            case MachineOutcome.WrongStep: return "Wrong operation";
+            case MachineOutcome.Early: return "Too early";
+            case MachineOutcome.Late: return "Too late";
+            case MachineOutcome.Busy: return "Machine busy";
+            case MachineOutcome.Timeout: return "Order expired";
+            case MachineOutcome.OutsideRun: return "Not running";
+            default: return "Order failed";
+        }
+    }
 }

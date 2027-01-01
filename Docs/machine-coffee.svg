@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Evil Inc. Coffee Department — machinery concept</title>
+  <desc id="desc">Editable concept board showing a brass mystical coffee machine in a CRT, a six-operation recipe, and four circuit command inputs on the workbench.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f2e6ca"/><stop offset="1" stop-color="#d9c7a1"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#e5bb68"/><stop offset=".45" stop-color="#926439"/><stop offset="1" stop-color="#4b3829"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2="0"><stop stop-color="#8fd7ca" stop-opacity=".45"/><stop offset=".5" stop-color="#b2eadc" stop-opacity=".08"/><stop offset="1" stop-color="#8fd7ca" stop-opacity=".4"/></linearGradient>
+    <radialGradient id="screen"><stop stop-color="#244847"/><stop offset="1" stop-color="#101f25"/></radialGradient>
+    <pattern id="scan" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H8" stroke="#b1e0c3" opacity=".05"/></pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#b56536" stroke-width="1.5"/></marker>
+    <style>
+      text{font-family:'Segoe UI',Arial,sans-serif;fill:#293c3c}
+      .small{font-size:17px}.label{font-size:21px;font-weight:700;letter-spacing:1px}
+      .cream{fill:#f2e5bf}.note{font-size:19px}.line{fill:none;stroke:#b56536;stroke-width:2;marker-end:url(#arrow)}
+      .pipe{fill:none;stroke:#ba8c4b;stroke-width:17;stroke-linejoin:round}
+      .bolt{fill:#d4aa67;stroke:#473b2e;stroke-width:3}
+    </style>
+  </defs>
+  <rect width="1440" height="1000" fill="url(#paper)"/>
+  <path d="M42 103H1398M42 949H1398" stroke="#8b7555"/>
+  <text x="45" y="49" class="small" letter-spacing="4">BOOM IT YOURSELF / FACILITIES DIVISION</text>
+  <text x="45" y="87" font-size="32" font-weight="800">01 — THE MANAGEMENT SPECIAL</text>
+  <text x="1395" y="57" text-anchor="end" class="small">APPARATUS STUDY</text>
+  <text x="1395" y="84" text-anchor="end" class="small">PROPOSED / NOT A GAME CAPTURE</text>
+  <rect x="235" y="135" width="970" height="594" rx="39" fill="#363e39" stroke="#574734" stroke-width="12"/>
+  <rect x="254" y="154" width="932" height="550" rx="26" fill="url(#metal)"/>
+  <rect x="275" y="175" width="642" height="465" rx="24" fill="url(#screen)" stroke="#131d20" stroke-width="12"/>
+  <rect x="936" y="175" width="225" height="465" rx="13" fill="#14292c" stroke="#131d20" stroke-width="10"/>
+  <text x="297" y="206" class="small cream" letter-spacing="2">LIVE / CATERING 04</text>
+  <circle cx="888" cy="200" r="6" fill="#df7857"/>
+  <path d="M321 589H876" stroke="#7e694c" stroke-width="20"/>
+  <path d="M351 578V283H833V578" fill="none" stroke="#716956" stroke-width="15"/>
+  <path d="M423 338V256H568V317M777 337V252H680V318" class="pipe"/>
+  <rect x="371" y="297" width="103" height="90" rx="13" fill="url(#metal)" stroke="#171e20" stroke-width="5"/>
+  <path d="M377 345H468L444 400H402Z" fill="#b58a4b" stroke="#44362a" stroke-width="4"/>
+  <ellipse cx="423" cy="300" rx="50" ry="13" fill="#65503b"/>
+  <path d="M391 310l12 11m15-13l12 11m14-9l12 10" stroke="#382d26" stroke-width="8"/>
+  <text x="423" y="354" text-anchor="middle" class="small cream">COFFEE</text>
+  <path d="M424 398V448H543" class="pipe"/>
+  <rect x="734" y="297" width="97" height="85" rx="12" fill="url(#metal)" stroke="#171e20" stroke-width="5"/>
+  <path d="M740 346H826L801 399H759Z" fill="#b58a4b" stroke="#44362a" stroke-width="4"/>
+  <ellipse cx="782" cy="301" rx="46" ry="12" fill="#ede2bc"/>
+  <text x="782" y="352" text-anchor="middle" class="small cream">SUGAR</text>
+  <path d="M782 400V447H674" class="pipe"/>
+  <rect x="543" y="303" width="130" height="229" rx="38" fill="url(#glass)" stroke="#c8d5b5" stroke-width="5"/>
+  <path d="M549 450Q609 472 668 450V491Q668 526 633 526H582Q549 526 549 492Z" fill="#a26d36" opacity=".92"/>
+  <ellipse cx="608" cy="451" rx="58" ry="13" fill="#d1a95c"/>
+  <path d="M558 329V423" stroke="#e3f0d0" stroke-width="6" opacity=".6"/>
+  <path d="M543 314H674M542 528H675" stroke="#c99d55" stroke-width="16"/>
+  <rect x="582" y="257" width="52" height="49" rx="7" fill="#967049" stroke="#182527" stroke-width="4"/>
+  <path d="M608 306V478M583 472Q607 485 633 472" fill="none" stroke="#d6c4a0" stroke-width="8"/>
+  <path d="M572 368q35-27 70 0M642 388q-35 27-70 0" fill="none" stroke="#b8d9bb" stroke-width="3" opacity=".5"/>
+  <rect x="549" y="546" width="119" height="35" rx="8" fill="#4c3e30" stroke="#c28c46" stroke-width="4"/>
+  <path d="M565 563q10-25 20 0t20 0t20 0t20 0" fill="none" stroke="#edb866" stroke-width="5"/>
+  <path d="M670 500H714V551" class="pipe"/>
+  <path d="M688 547H749L741 588H696Z" fill="#e4d5b0" stroke="#242d2b" stroke-width="4"/>
+  <path d="M749 552q32 0 12 25h-15" fill="none" stroke="#e4d5b0" stroke-width="8"/>
+  <path d="M702 533q-12-15 0-27m16 27q-12-15 0-27" fill="none" stroke="#bce7d7" stroke-width="3" opacity=".6"/>
+  <circle cx="493" cy="266" r="27" fill="#e8dab7" stroke="#a47b45" stroke-width="7"/>
+  <path d="M493 266l12-13" stroke="#9e4933" stroke-width="4"/>
+  <circle cx="711" cy="267" r="25" fill="#e8dab7" stroke="#a47b45" stroke-width="7"/>
+  <path d="M711 267l-12-10" stroke="#9e4933" stroke-width="4"/>
+  <rect x="275" y="175" width="642" height="465" rx="24" fill="url(#scan)"/>
+  <text x="958" y="207" class="small cream" letter-spacing="1">WORK ORDER</text>
+  <text x="958" y="240" font-size="25" class="cream" font-weight="700">The usual.</text>
+  <text x="958" y="268" class="small cream">Six operations / one cup</text>
+  <g class="small cream">
+    <text x="960" y="315">01   BOIL</text><text x="960" y="361">02   ADD COFFEE</text>
+    <text x="960" y="407">03   STIR</text><text x="960" y="453">04   BOIL</text>
+    <text x="960" y="499">05   ADD SUGAR</text><text x="960" y="545">06   STIR</text>
+  </g>
+  <path d="M958 328H1138M958 374H1138M958 420H1138M958 466H1138M958 512H1138" stroke="#608179" opacity=".5"/>
+  <text x="958" y="606" font-size="15" class="cream">QUANTITY ≠ DURATION</text>
+  <rect x="283" y="658" width="870" height="28" rx="7" fill="#293a37"/>
+  <circle cx="305" cy="672" r="7" fill="#86bba1"/>
+  <text x="327" y="679" font-size="17" class="cream">RUN</text><text x="410" y="679" font-size="17" class="cream">RESET</text>
+  <text x="1023" y="679" font-size="17" class="cream">FIELD NOTES</text>
+  <g class="bolt"><circle cx="251" cy="151" r="7"/><circle cx="1188" cy="151" r="7"/><circle cx="250" cy="711" r="7"/><circle cx="1188" cy="711" r="7"/></g>
+  <text x="45" y="232" class="label">ONE CHASSIS</text>
+  <text x="45" y="261" class="note">Reuse the same</text><text x="45" y="287" class="note">four mechanisms.</text>
+  <path d="M58 307H199L366 348" class="line"/>
+  <text x="45" y="457" class="label">VISIBLE STATE</text>
+  <text x="45" y="486" class="note">Heat, measured dose,</text><text x="45" y="512" class="note">paddle and readiness.</text>
+  <path d="M65 531H204L533 481" class="line"/>
+  <text x="1231" y="338" class="label">RECIPE DATA</text>
+  <text x="1231" y="368" class="note">Order + quantity</text><text x="1231" y="394" class="note">+ timing windows.</text>
+  <path d="M1380 416H1223L1143 450" class="line"/>
+  <text x="1231" y="562" class="label">REPEAT INPUTS</text>
+  <text x="1231" y="592" class="note">Two boils.</text><text x="1231" y="618" class="note">One boil terminal.</text>
+  <path d="M1239 641L1199 771L478 788" class="line"/>
+  <path d="M248 748H1185L1254 924H185Z" fill="#70533b" stroke="#463d31" stroke-width="5"/>
+  <text x="271" y="777" class="small cream" letter-spacing="2">WORKBENCH / CIRCUIT COMMAND RACK</text>
+  <g fill="#c9b58e" stroke="#2b3330" stroke-width="5">
+    <rect x="338" y="795" width="155" height="89" rx="12"/><rect x="519" y="795" width="155" height="89" rx="12"/>
+    <rect x="700" y="795" width="155" height="89" rx="12"/><rect x="881" y="795" width="155" height="89" rx="12"/>
+  </g>
+  <g text-anchor="middle" class="label"><text x="415" y="827">BOIL</text><text x="596" y="827">COFFEE</text><text x="777" y="827">STIR</text><text x="958" y="827">SUGAR</text></g>
+  <g fill="#d76550" stroke="#4b2f29" stroke-width="5"><circle cx="415" cy="855" r="15"/><circle cx="596" cy="855" r="15"/><circle cx="777" cy="855" r="15"/><circle cx="958" cy="855" r="15"/></g>
+  <path d="M259 911C280 868 344 939 415 855M494 919C500 870 559 917 596 855M683 921C708 883 755 917 777 855M1053 919Q975 931 958 855" fill="none" stroke="#80b9cf" stroke-width="6"/>
+  <text x="46" y="979" class="small">DESIGN INTENT: TIMING CIRCUITS OPERATE A PHYSICAL MACHINE — RECIPES ARE AUTHORED DATA.</text>
+</svg>

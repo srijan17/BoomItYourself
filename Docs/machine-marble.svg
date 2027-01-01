@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Evil Inc. Marble Transfer — machinery concept</title>
+  <desc id="desc">Editable concept board showing a plunger, catching cradle, pedal flipper, timed sliding gate, goal cup and failure drain. An authored trajectory creates physical-looking marble motion.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f2e6ca"/><stop offset="1" stop-color="#d9c7a1"/></linearGradient>
+    <linearGradient id="brass" x2="1" y2="1"><stop stop-color="#ddb771"/><stop offset=".5" stop-color="#92643b"/><stop offset="1" stop-color="#514131"/></linearGradient>
+    <radialGradient id="ball" cx=".3" cy=".25"><stop stop-color="#f6f7e8"/><stop offset=".3" stop-color="#bdced0"/><stop offset=".8" stop-color="#5d7881"/><stop offset="1" stop-color="#273b44"/></radialGradient>
+    <radialGradient id="screen"><stop stop-color="#29484a"/><stop offset="1" stop-color="#111f27"/></radialGradient>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#ba653b" stroke-width="1.5"/></marker>
+    <marker id="mint" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#a7d5bf" stroke-width="1.5"/></marker>
+    <style>
+      text{font-family:'Segoe UI',Arial,sans-serif;fill:#293c3c}
+      .small{font-size:17px}.label{font-size:21px;font-weight:700;letter-spacing:1px}
+      .cream{fill:#f2e5bf}.note{font-size:19px}
+      .callout{fill:none;stroke:#ba653b;stroke-width:2;marker-end:url(#arr)}
+      .motion{fill:none;stroke:#a7d5bf;stroke-width:3;stroke-dasharray:7 7;marker-end:url(#mint)}
+    </style>
+  </defs>
+  <rect width="1440" height="1000" fill="url(#paper)"/>
+  <path d="M42 103H1398M42 949H1398" stroke="#8b7555"/>
+  <text x="45" y="49" class="small" letter-spacing="4">BOOM IT YOURSELF / FACILITIES DIVISION</text>
+  <text x="45" y="87" font-size="32" font-weight="800">02 — TRANSFER ONE BALL BEARING</text>
+  <text x="1395" y="57" text-anchor="end" class="small">APPARATUS STUDY</text>
+  <text x="1395" y="84" text-anchor="end" class="small">PROPOSED / NOT A GAME CAPTURE</text>
+  <rect x="235" y="135" width="970" height="594" rx="39" fill="#363e39" stroke="#574734" stroke-width="12"/>
+  <rect x="254" y="154" width="932" height="550" rx="26" fill="url(#brass)"/>
+  <rect x="275" y="175" width="642" height="465" rx="24" fill="url(#screen)" stroke="#131d20" stroke-width="12"/>
+  <rect x="936" y="175" width="225" height="465" rx="13" fill="#14292c" stroke="#131d20" stroke-width="10"/>
+  <text x="297" y="206" class="small cream" letter-spacing="2">LIVE / TRANSFER 02</text>
+  <circle cx="888" cy="200" r="6" fill="#df7857"/>
+  <path d="M331 596V240H866V596M331 596H866" fill="none" stroke="#75674f" stroke-width="16"/>
+  <path d="M340 590L859 249M340 249L859 590" stroke="#536155" stroke-width="8" opacity=".35"/>
+  <path d="M370 544Q374 397 456 373L534 399" fill="none" stroke="#151f24" stroke-width="20"/>
+  <path d="M370 544Q374 397 456 373L534 399" fill="none" stroke="#b5b7a0" stroke-width="10"/>
+  <path d="M389 548Q394 421 458 395L530 420" fill="none" stroke="#738c86" stroke-width="6"/>
+  <path d="M365 517V563" stroke="#d7b778" stroke-width="24"/>
+  <rect x="344" y="557" width="49" height="32" rx="6" fill="url(#brass)" stroke="#1b2728" stroke-width="4"/>
+  <path d="M355 550l25-8-25-8 25-8-25-8" fill="none" stroke="#d5b26c" stroke-width="4"/>
+  <circle cx="375" cy="499" r="15" fill="url(#ball)" stroke="#cadbd4" stroke-width="1"/>
+  <path d="M389 483Q402 394 453 382L509 399" class="motion"/>
+  <text x="409" y="450" class="small cream">2 s rail</text>
+  <path d="M509 402Q525 444 555 405" fill="none" stroke="#d5aa64" stroke-width="13"/>
+  <circle cx="534" cy="403" r="15" fill="url(#ball)" opacity=".5"/>
+  <path d="M531 445V513L475 542" fill="none" stroke="#9a794c" stroke-width="12"/>
+  <path d="M446 543H498" stroke="#c6ae79" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="530" cy="451" r="14" fill="#deb967" stroke="#303c36" stroke-width="5"/>
+  <path d="M548 398Q642 225 764 337" class="motion"/>
+  <circle cx="635" cy="295" r="15" fill="url(#ball)" opacity=".4"/>
+  <circle cx="706" cy="296" r="15" fill="url(#ball)" opacity=".2"/>
+  <text x="587" y="278" class="small cream">2 s kick arc</text>
+  <path d="M760 356Q792 374 835 399" fill="none" stroke="#182327" stroke-width="20"/>
+  <path d="M760 356Q792 374 835 399" fill="none" stroke="#b5b7a0" stroke-width="10"/>
+  <rect x="751" y="300" width="24" height="75" rx="3" fill="#cfaa65" stroke="#25332d" stroke-width="4"/>
+  <path d="M754 312l18 12m-18 5l18 12m-18 5l18 12" stroke="#66503b" stroke-width="4"/>
+  <path d="M763 296V273" stroke="#adb9aa" stroke-width="7"/>
+  <rect x="736" y="251" width="55" height="27" rx="4" fill="#a47846" stroke="#25332d" stroke-width="3"/>
+  <path d="M761 333V303" stroke="#d7e3bd" stroke-width="3"/>
+  <path d="M753 312l8-9 8 9" fill="none" stroke="#d7e3bd" stroke-width="3"/>
+  <path d="M805 402H872L859 438H818Z" fill="#d8bd80" stroke="#182527" stroke-width="5"/>
+  <text x="839" y="462" text-anchor="middle" class="small cream">GOAL</text>
+  <path d="M778 365Q783 464 727 550" fill="none" stroke="#bb7655" stroke-width="4" stroke-dasharray="6 7"/>
+  <path d="M682 551H765L753 582H695Z" fill="#514640" stroke="#c07a50" stroke-width="4"/>
+  <text x="723" y="607" text-anchor="middle" font-size="15" class="cream">DRAIN</text>
+  <rect x="466" y="575" width="146" height="29" rx="5" fill="#283c3c" stroke="#7e9d8b"/>
+  <text x="539" y="595" text-anchor="middle" font-size="15" class="cream">ONE BALL / ONE GOAL</text>
+  <text x="958" y="207" class="small cream" letter-spacing="1">TRANSFER PLAN</text>
+  <g fill="#b8ceb9" stroke="#6b9282" stroke-width="2"><circle cx="973" cy="269" r="8"/><circle cx="973" cy="350" r="8"/><circle cx="973" cy="431" r="8"/><circle cx="973" cy="522" r="8"/></g>
+  <path d="M973 277V342M973 358V423M973 439V514" stroke="#8aa58c" stroke-width="3"/>
+  <g class="small cream">
+    <text x="991" y="274">LAUNCH</text><text x="991" y="302">2 s rail</text>
+    <text x="991" y="355">CRADLE</text><text x="991" y="383">Kick when seated</text>
+    <text x="991" y="436">GATE</text><text x="991" y="464">Timed opening</text>
+    <text x="991" y="527">GOAL</text><text x="991" y="555">Capture once</text>
+  </g>
+  <text x="958" y="606" font-size="15" class="cream">MOTION ≠ RANDOMNESS</text>
+  <rect x="283" y="658" width="870" height="28" rx="7" fill="#293a37"/>
+  <circle cx="305" cy="672" r="7" fill="#86bba1"/>
+  <text x="327" y="679" font-size="17" class="cream">RUN</text><text x="410" y="679" font-size="17" class="cream">RESET</text>
+  <text x="1023" y="679" font-size="17" class="cream">FIELD NOTES</text>
+  <text x="45" y="246" class="label">AUTHORED MOTION</text>
+  <text x="45" y="275" class="note">Roll, spin and recoil.</text><text x="45" y="301" class="note">Predictable crossings.</text>
+  <path d="M61 321H209L430 403" class="callout"/>
+  <text x="45" y="484" class="label">PLUNGER + PEDAL</text>
+  <text x="45" y="513" class="note">The circuit supplies</text><text x="45" y="539" class="note">every actuation.</text>
+  <path d="M62 559H211L344 563" class="callout"/>
+  <text x="1231" y="300" class="label">GATE WINDOW</text>
+  <text x="1231" y="329" class="note">Open in time.</text><text x="1231" y="355" class="note">Closed means drain.</text>
+  <path d="M1380 377H1218L793 330" class="callout"/>
+  <text x="1231" y="539" class="label">WORLD FEEDBACK</text>
+  <text x="1231" y="568" class="note">Later orders expose</text><text x="1231" y="594" class="note">a cradle sensor.</text>
+  <path d="M1238 616L1209 754L1063 811" class="callout"/>
+  <path d="M248 748H1185L1254 924H185Z" fill="#70533b" stroke="#463d31" stroke-width="5"/>
+  <text x="271" y="777" class="small cream" letter-spacing="2">WORKBENCH / ACTUATORS + OPTIONAL SENSOR</text>
+  <g fill="#c9b58e" stroke="#2b3330" stroke-width="5">
+    <rect x="319" y="795" width="169" height="89" rx="12"/><rect x="511" y="795" width="169" height="89" rx="12"/>
+    <rect x="703" y="795" width="169" height="89" rx="12"/>
+    <rect x="942" y="795" width="169" height="89" rx="12" fill="#819e94"/>
+  </g>
+  <g text-anchor="middle" class="label"><text x="403" y="827">LAUNCH</text><text x="595" y="827">KICK</text><text x="787" y="827">OPEN PULSE</text><text x="1026" y="827">SEATED</text></g>
+  <g fill="#d76550" stroke="#4b2f29" stroke-width="5"><circle cx="403" cy="855" r="15"/><circle cx="595" cy="855" r="15"/><circle cx="787" cy="855" r="15"/></g>
+  <circle cx="1026" cy="855" r="15" fill="#81bdd1" stroke="#29424a" stroke-width="5"/>
+  <path d="M259 911C280 868 344 939 403 855M494 919C500 870 559 917 595 855M683 921C708 883 755 917 787 855" fill="none" stroke="#80b9cf" stroke-width="6"/>
+  <text x="1025" y="909" text-anchor="middle" font-size="15" class="cream">AUTHOR-SELECTED OUTPUT</text>
+  <text x="46" y="979" class="small">DESIGN INTENT: APPARENT PHYSICAL WEIGHT, EXPLICIT TIMING RULES, REUSABLE LEVEL COMPONENTS.</text>
+</svg>

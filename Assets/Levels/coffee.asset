@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d5870fae90b008419cb84c68eef8ab5, type: 3}
+  m_Name: coffee
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  startingNodes: []
+  bombNode: 
+  levelName: coffee
+  dungeonPrefab: {fileID: 0}
+  heroPrefabs: []
+  routeTimes: []
+  targetTime: 0
+  timerNodes:
+  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
+    timerName: Candle 3s A
+    maxDuration: 3
+  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
+    timerName: Candle 2s A
+    maxDuration: 2
+  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
+    timerName: Candle 2s B
+    maxDuration: 2
+  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
+    timerName: Candle 3s B
+    maxDuration: 3
+  - timer: {fileID: 11400000, guid: 3b6f6c0d813c1594d8b1bf7616fcb1f9, type: 2}
+    timerName: Candle 2s C
+    maxDuration: 2
+  outputSignals:
+  - outputPrefab: {fileID: 9206976477787328637, guid: a17137647973eb84b8a8649b53afbe60, type: 3}
+    outputType: 3
+    targetName: boil
+  - outputPrefab: {fileID: 9206976477787328637, guid: a17137647973eb84b8a8649b53afbe60, type: 3}
+    outputType: 3
+    targetName: addCoffee
+  - outputPrefab: {fileID: 9206976477787328637, guid: a17137647973eb84b8a8649b53afbe60, type: 3}
+    outputType: 3
+    targetName: stir
+  - outputPrefab: {fileID: 9206976477787328637, guid: a17137647973eb84b8a8649b53afbe60, type: 3}
+    outputType: 3
+    targetName: addSugar
+  machinePrefab: {fileID: 2144492874158711667, guid: 11f86bdd6d16905418350c46f20e729f, type: 3}
+  recipeOverride: {fileID: 11400000, guid: bf7d5d5aa22d2654c960170978c1708b, type: 2}
+  machineOffset: {x: -3.3, y: -1.8, z: 0}
+  runSourcePrefab: {fileID: 3769064409350938437, guid: 9877a632532a7ae44a5e1c54abad93ee, type: 3}
+  runSourceOffset: {x: 0.51, y: 0, z: -4.26}
